@@ -106,22 +106,16 @@
 		</p>
 
 		<!-- Current → New Time Banner -->
-		<div class="mb-6 flex items-center gap-3 rounded-2xl border border-brand-border bg-brand-sidebar px-4 py-3 text-sm">
-			<span class="shrink-0 text-xs font-semibold text-text-secondary">Current time</span>
-			<span class="rounded-xl border border-btn-border bg-btn-dark px-3 py-1.5 text-xs font-semibold text-text-secondary line-through">
-				{appointment.dateTime}
-			</span>
-			<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 text-text-secondary">
-				<path d="M5 12h14M13 6l6 6-6 6" />
-			</svg>
+		<div class="mb-6 flex flex-wrap items-center gap-3.5 rounded-2xl border border-btn-border bg-btn-dark px-4 py-3.5 text-sm">
+			<span class="text-text-secondary">Current time</span>
+			<b class="font-bold text-text-secondary line-through">{appointment.dateTime}</b>
+			<span class="text-text-secondary">→</span>
 			{#if selectedTime}
-				<span class="rounded-xl bg-brand-teal px-3 py-1.5 text-xs font-bold text-brand-bg">
+				<b class="font-bold text-brand-teal">
 					{selectedDay.dayName} {selectedDay.dayNum} {selectedDay.monthName} · {selectedTime}
-				</span>
+				</b>
 			{:else}
-				<span class="rounded-xl border border-brand-border bg-btn-dark px-3 py-1.5 text-xs font-semibold text-text-secondary/50 italic">
-					Pick a date & time
-				</span>
+				<span class="text-text-secondary/60 italic">Select a new time</span>
 			{/if}
 		</div>
 
