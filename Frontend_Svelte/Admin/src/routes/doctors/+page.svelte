@@ -72,6 +72,7 @@
 
 <EditAvailabilityModal
 	open={schedule.availabilityModalOpen}
+	doctor={schedule.doctor}
 	config={schedule.workingHours}
 	onClose={() => (schedule.availabilityModalOpen = false)}
 	onSave={(updated) => (schedule.workingHours = updated)}

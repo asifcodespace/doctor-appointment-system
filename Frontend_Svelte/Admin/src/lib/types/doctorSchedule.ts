@@ -41,6 +41,8 @@ export interface WorkingHoursConfig {
 	hoursRange: string;
 	lunchRange: string;
 	slotDurationMinutes: number;
+	bookingWindowWeeks?: number;
+	acceptOnlineBookings?: boolean;
 }
 
 export interface TimeOffEntry {
