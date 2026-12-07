@@ -37,7 +37,7 @@ check_path "Backend_Go/migrations/000002-create-appointments.up.sql"
 echo "Checking Frontend Svelte applications..."
 check_path "Frontend_Svelte/Admin/package.json"
 check_path "Frontend_Svelte/Admin/src/routes/+page.svelte"
-check_path "Frontend_Svelte/Admin/src/lib/api.ts"
+check_path "Frontend_Svelte/Admin/src/lib/api/index.ts"
 check_path "Frontend_Svelte/Client/package.json"
 
 if [ $ERRORS -gt 0 ]; then

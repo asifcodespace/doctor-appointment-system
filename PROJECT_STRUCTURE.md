@@ -40,16 +40,45 @@
     ├── Admin/                        # Admin portal SvelteKit application
     │   ├── src/
     │   │   ├── lib/
-    │   │   │   ├── api.ts            # Centralized API client & TypeScript interfaces
-    │   │   │   ├── index.ts          # Barrel export for Admin components and types
-    │   │   │   ├── types/
+    │   │   │   ├── api/              # Modular API client (client.ts, appointments.ts, status.ts, index.ts)
+    │   │   │   ├── index.ts          # Barrel export for Admin components, mocks, and types
+    │   │   │   ├── types/            # Pure TypeScript types & interfaces
+    │   │   │   │   ├── appointment.ts # Appointment, Patient, Stats, ServerStatus, Pagination types
+    │   │   │   │   ├── booking.ts    # BookingDoctor, BookingStartStatus, BookingPayload types
     │   │   │   │   ├── dashboard.ts  # Types for metrics, charts, donut, list, doctors
-    │   │   │   │   ├── dashboard-mock.ts # Default seed data matching design reference
     │   │   │   │   ├── patient.ts    # Types for patients, statuses, stats, and profile records
-    │   │   │   │   ├── patient-mock.ts   # Seed patient data matching design reference
-    │   │   │   │   └── booking.ts    # BookingPayload, BookingDoctor, doctors/times/statuses mock data
+    │   │   │   │   └── ui.ts         # Shared UI component types (DropdownOption)
+    │   │   │   ├── mocks/            # Seed/mock data & static option lists
+    │   │   │   │   ├── index.ts
+    │   │   │   │   ├── appointments.ts # Seed appointments, stats, server status, filter tabs
+    │   │   │   │   ├── booking.ts    # Booking doctors, time slots, start statuses, cancel reasons
+    │   │   │   │   ├── dashboard.ts  # Default dashboard seed data matching design reference
+    │   │   │   │   └── patients.ts   # Seed patients & form/filter option lists
+    │   │   │   ├── state/            # Svelte 5 rune page & layout controllers
+    │   │   │   │   ├── index.ts
+    │   │   │   │   ├── appointments.svelte.ts # Appointments page state, pagination & handlers
+    │   │   │   │   ├── dashboard.svelte.ts    # Dashboard live sync & data state
+    │   │   │   │   ├── patients.svelte.ts     # Patients filtering, record & modal state
+    │   │   │   │   └── serverStatus.svelte.ts # Shared backend status context & polling
+    │   │   │   ├── utils/
+    │   │   │   │   ├── appointment.ts # Appointment defaults & stats completion helpers
+    │   │   │   │   ├── date.ts        # Shared upcoming day strip builder
+    │   │   │   │   ├── patient.ts     # Patient record factory helper
+    │   │   │   │   ├── status.ts      # Shared status badge & color maps
+    │   │   │   │   ├── string.ts      # Shared string helpers (initialsFromName)
+    │   │   │   │   └── sync.svelte.ts # Shared periodic sync loop helper
     │   │   │   └── components/
+    │   │   │       ├── ui/           # Shared reusable UI primitives
+    │   │   │       │   ├── index.ts
+    │   │   │       │   ├── Avatar.svelte
+    │   │   │       │   ├── DropdownSelect.svelte
+    │   │   │       │   ├── FilterTabs.svelte
+    │   │   │       │   ├── Modal.svelte
+    │   │   │       │   ├── PaginationControls.svelte
+    │   │   │       │   ├── SearchInput.svelte
+    │   │   │       │   └── ServerErrorBanner.svelte
     │   │   │       ├── dashboard/    # Modular dashboard component suite
+    │   │   │       │   ├── index.ts
     │   │   │       │   ├── Sidebar.svelte
     │   │   │       │   ├── Header.svelte
     │   │   │       │   ├── StatCards.svelte
@@ -58,22 +87,49 @@
     │   │   │       │   ├── UpcomingList.svelte
     │   │   │       │   └── DoctorsOnDuty.svelte
     │   │   │       ├── appointments/ # Modular appointments component suite
-    │   │   │       │   ├── AppointmentsHeader.svelte  # Header with search, refresh, + New appointment
+    │   │   │       │   ├── index.ts
+    │   │   │       │   ├── AppointmentsHeader.svelte
     │   │   │       │   ├── AppointmentsStats.svelte
-    │   │   │       │   ├── AppointmentsTable.svelte
-    │   │   │       │   └── BookAppointmentModal.svelte # Full-screen booking modal (doctor/date/time/reason)
+    │   │   │       │   ├── AppointmentStatusBadge.svelte
+    │   │   │       │   ├── CancelAppointmentModal.svelte
+    │   │   │       │   ├── RescheduleAppointmentModal.svelte
+    │   │   │       │   ├── shared/   # Shared date/time slot pickers (Book & Reschedule)
+    │   │   │       │   │   ├── DateSlotPicker.svelte
+    │   │   │       │   │   └── TimeSlotPicker.svelte
+    │   │   │       │   ├── table/    # Table container & row components
+    │   │   │       │   │   ├── AppointmentsTable.svelte
+    │   │   │       │   │   └── AppointmentTableRow.svelte
+    │   │   │       │   ├── booking/  # Booking modal sub-components
+    │   │   │       │   │   ├── BookAppointmentModal.svelte
+    │   │   │       │   │   ├── BookingPatientCard.svelte
+    │   │   │       │   │   ├── BookingDoctorGrid.svelte
+    │   │   │       │   │   └── BookingSummarySidebar.svelte
+    │   │   │       │   └── details/  # Appointment slide-in drawer sub-components
+    │   │   │       │       ├── AppointmentDetailsDrawer.svelte
+    │   │   │       │       ├── AppointmentDetailsInfo.svelte
+    │   │   │       │       └── AppointmentDetailsActions.svelte
     │   │   │       └── patients/     # Modular patients component suite
     │   │   │           ├── index.ts
     │   │   │           ├── PatientsHeader.svelte
     │   │   │           ├── PatientsStats.svelte
     │   │   │           ├── PatientsTable.svelte
     │   │   │           ├── PatientStatusBadge.svelte
+    │   │   │           ├── PatientNextAppointmentCard.svelte
     │   │   │           ├── PatientDetailsSidebar.svelte
-    │   │   │           └── PatientRecordView.svelte
+    │   │   │           ├── PatientFormModal.svelte
+    │   │   │           └── record/   # Full patient record view sub-components
+    │   │   │               ├── PatientRecordView.svelte
+    │   │   │               ├── PatientRecordHeader.svelte
+    │   │   │               ├── PatientPersonalDetailsCard.svelte
+    │   │   │               ├── PatientVisitHistoryCard.svelte
+    │   │   │               ├── PatientAllergiesCard.svelte
+    │   │   │               ├── PatientNotesCard.svelte
+    │   │   │               └── PatientPrescriptionsCard.svelte
     │   │   └── routes/
-    │   │       ├── +page.svelte              # Main dashboard orchestrator (real-time sync)
-    │   │       ├── appointments/+page.svelte # Dedicated appointments management page
-    │   │       └── patients/+page.svelte     # Dedicated patients management portal page
+    │   │       ├── +layout.svelte            # Shared app shell, Sidebar & server status polling
+    │   │       ├── +page.svelte              # Main dashboard view
+    │   │       ├── appointments/+page.svelte # Appointments management view
+    │   │       └── patients/+page.svelte     # Patients management portal view
     │   └── package.json              # Runs on port 5174 (`npm run dev`)
     └── Client/                       # Patient brand & booking SvelteKit website
         ├── src/                      # Client UI components and pages

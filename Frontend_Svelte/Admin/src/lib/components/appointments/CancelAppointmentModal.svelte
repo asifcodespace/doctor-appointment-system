@@ -1,5 +1,10 @@
 <script lang="ts">
-	import type { Appointment } from '#lib/api';
+	import type { Appointment } from '#lib/types/appointment';
+	import { CANCEL_REASONS } from '#lib/mocks/booking';
+	import type { DropdownOption } from '#lib/types/ui';
+	import { DropdownSelect, Modal } from '#lib/components/ui';
+
+	type CancelReason = (typeof CANCEL_REASONS)[number];
 
 	let {
 		appointment = null,
@@ -16,22 +21,17 @@
 		}) => void;
 	} = $props();
 
-	const CANCEL_REASONS = [
-		'Patient requested',
-		'Doctor unavailable',
-		'Duplicate booking',
-		'Other'
-	];
+	const reasonOptions: DropdownOption<CancelReason>[] = CANCEL_REASONS.map((item) => ({
+		value: item
+	}));
 
-	let reason = $state(CANCEL_REASONS[0]);
-	let isReasonOpen = $state(false);
+	let reason = $state<CancelReason>(CANCEL_REASONS[0]);
 	let note = $state('');
 	let notifyPatient = $state(true);
 
 	$effect(() => {
 		if (appointment) {
 			reason = CANCEL_REASONS[0];
-			isReasonOpen = false;
 			note = '';
 			notifyPatient = true;
 		}
@@ -47,31 +47,16 @@
 			notifyPatient
 		});
 	}
-
-	function handleKeydown(e: KeyboardEvent) {
-		if (e.key === 'Escape' && appointment) {
-			onKeep();
-		}
-	}
 </script>
 
-<svelte:window onkeydown={handleKeydown} />
-
-{#if appointment}
-	<!-- Dimmed backdrop -->
-	<div
-		role="presentation"
-		onclick={onKeep}
-		class="fixed inset-0 z-110 bg-black/75 backdrop-blur-xs"
-	></div>
-
-	<!-- Centered confirmation dialog -->
-	<div
-		role="dialog"
-		aria-modal="true"
-		aria-label="Cancel appointment"
-		class="fixed top-1/2 left-1/2 z-110 flex w-[calc(100%-2rem)] max-w-135 -translate-x-1/2 -translate-y-1/2 flex-col gap-5 rounded-3xl border border-btn-border bg-brand-card p-8 shadow-2xl"
-	>
+<Modal
+	open={!!appointment}
+	ariaLabel="Cancel appointment"
+	maxWidthClass="max-w-135"
+	panelClass="flex flex-col gap-5 rounded-3xl border border-btn-border bg-brand-card p-8 shadow-2xl"
+	onClose={onKeep}
+>
+	{#if appointment}
 		<span
 			class="flex h-14 w-14 items-center justify-center rounded-full bg-red-400/14 text-red-300"
 		>
@@ -102,74 +87,12 @@
 		<form onsubmit={handleSubmit} class="flex flex-col gap-4">
 			<div class="flex flex-col gap-2">
 				<span class="text-xs font-bold text-text-muted">Reason</span>
-				<div class="relative">
-					<button
-						type="button"
-						onclick={() => (isReasonOpen = !isReasonOpen)}
-						aria-haspopup="listbox"
-						aria-expanded={isReasonOpen}
-						class="flex min-h-12 w-full cursor-pointer items-center justify-between rounded-2xl border border-btn-border bg-brand-card px-4 text-left text-sm font-normal text-text-primary transition-colors outline-none hover:border-btn-border-hover focus:border-brand-teal"
-					>
-						<span>{reason}</span>
-						<svg
-							aria-hidden="true"
-							width="16"
-							height="16"
-							viewBox="0 0 24 24"
-							fill="none"
-							stroke="currentColor"
-							stroke-width="2.2"
-							stroke-linecap="round"
-							stroke-linejoin="round"
-							class="shrink-0 text-text-secondary transition-transform {isReasonOpen
-								? 'rotate-180'
-								: ''}"
-						>
-							<path d="M6 9l6 6 6-6" />
-						</svg>
-					</button>
-
-					{#if isReasonOpen}
-						<div
-							role="listbox"
-							aria-label="Cancellation reason"
-							class="absolute top-full right-0 left-0 z-20 mt-1.5 flex flex-col overflow-hidden rounded-2xl border border-btn-border bg-brand-sidebar p-1.5 shadow-2xl"
-						>
-							{#each CANCEL_REASONS as item}
-								<button
-									type="button"
-									role="option"
-									aria-selected={reason === item}
-									onclick={() => {
-										reason = item;
-										isReasonOpen = false;
-									}}
-									class="flex min-h-10 w-full cursor-pointer items-center justify-between rounded-xl px-3.5 text-left text-sm transition-colors {reason ===
-									item
-										? 'bg-brand-active font-semibold text-brand-teal'
-										: 'text-text-primary hover:bg-brand-active/50'}"
-								>
-									<span>{item}</span>
-									{#if reason === item}
-										<svg
-											aria-hidden="true"
-											width="15"
-											height="15"
-											viewBox="0 0 24 24"
-											fill="none"
-											stroke="currentColor"
-											stroke-width="2.5"
-											stroke-linecap="round"
-											stroke-linejoin="round"
-										>
-											<path d="M20 6L9 17l-5-5" />
-										</svg>
-									{/if}
-								</button>
-							{/each}
-						</div>
-					{/if}
-				</div>
+				<DropdownSelect
+					options={reasonOptions}
+					value={reason}
+					ariaLabel="Cancellation reason"
+					onSelect={(selected) => (reason = selected)}
+				/>
 			</div>
 
 			<label class="flex flex-col gap-2 text-xs font-bold text-text-muted">
@@ -207,5 +130,5 @@
 				</button>
 			</div>
 		</form>
-	</div>
-{/if}
+	{/if}
+</Modal>

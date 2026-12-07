@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { SearchInput } from '#lib/components/ui';
+
 	let {
 		searchQuery = $bindable(''),
 		isRefreshing = false,
@@ -23,34 +25,13 @@
 	</div>
 
 	<div class="flex flex-wrap items-center gap-3">
-		<!-- Search box -->
-		<label
-			class="flex min-h-11 items-center gap-2.5 rounded-2xl border border-brand-border bg-brand-card px-4 text-text-secondary transition-colors focus-within:border-brand-teal"
-		>
-			<svg
-				aria-hidden="true"
-				width="18"
-				height="18"
-				viewBox="0 0 24 24"
-				fill="none"
-				stroke="currentColor"
-				stroke-width="2"
-				stroke-linecap="round"
-			>
-				<circle cx="11" cy="11" r="7" />
-				<path d="M20 20l-3.5-3.5" />
-			</svg>
-			<input
-				type="text"
-				bind:value={searchQuery}
-				oninput={onSearch}
-				aria-label="Search patients"
-				placeholder="Search patient or doctor"
-				class="w-52 bg-transparent text-sm text-text-primary outline-none placeholder:text-text-secondary"
-			/>
-		</label>
+		<SearchInput
+			bind:value={searchQuery}
+			onInput={onSearch}
+			ariaLabel="Search patients"
+			placeholder="Search patient or doctor"
+		/>
 
-		<!-- Refresh Button -->
 		<button
 			type="button"
 			onclick={onRefresh}
@@ -74,7 +55,6 @@
 			Refresh
 		</button>
 
-		<!-- New Appointment Button -->
 		<button
 			type="button"
 			onclick={() => onNewAppointment?.()}
@@ -97,4 +77,3 @@
 		</button>
 	</div>
 </header>
-

@@ -1,4 +1,22 @@
-import type { PatientRecord, PatientStats } from './patient';
+import type { PatientRecord, PatientStats, PatientStatus } from '#lib/types/patient';
+
+export const PATIENT_GENDER_OPTIONS = ['Female', 'Male', 'Other'] as const;
+
+export const PATIENT_BLOOD_GROUPS = [
+	'A+',
+	'A-',
+	'B+',
+	'B-',
+	'AB+',
+	'AB-',
+	'O+',
+	'O-',
+	'Not known'
+] as const;
+
+export const PATIENT_STATUS_OPTIONS: PatientStatus[] = ['Active', 'Follow-up', 'New', 'Inactive'];
+
+export const PATIENT_FILTER_TABS = ['All', 'Follow-up', 'New'] as const;
 
 export const INITIAL_PATIENT_STATS: PatientStats = {
 	totalPatients: 1284,
@@ -32,8 +50,10 @@ export const INITIAL_PATIENTS: PatientRecord[] = [
 			department: 'General checkup'
 		},
 		allergiesAndConditions: ['Pollen allergy', 'Penicillin', 'Mild hypertension'],
-		doctorNotes: 'Seasonal allergies are well controlled. Blood pressure slightly high at last visit; recheck due. Prefers morning slots.',
-		notes: 'Seasonal allergies are well controlled. Blood pressure slightly high at last visit; recheck due. Prefers morning slots.',
+		doctorNotes:
+			'Seasonal allergies are well controlled. Blood pressure slightly high at last visit; recheck due. Prefers morning slots.',
+		notes:
+			'Seasonal allergies are well controlled. Blood pressure slightly high at last visit; recheck due. Prefers morning slots.',
 		visitHistory: [
 			{
 				date: '02 Nov 2026',
