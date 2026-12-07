@@ -13,6 +13,7 @@
 		const path = page.url.pathname;
 		if (path.startsWith('/appointments')) return 'Appointments';
 		if (path.startsWith('/patients')) return 'Patients';
+		if (path.startsWith('/doctors')) return 'Doctors';
 		return 'Dashboard';
 	});
 

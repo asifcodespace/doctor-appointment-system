@@ -13,7 +13,7 @@
 		{ label: 'Dashboard', href: '/' },
 		{ label: 'Appointments', href: '/appointments' },
 		{ label: 'Patients', href: '/patients' },
-		{ label: 'Doctors', href: '#doctors' },
+		{ label: 'Doctors', href: '/doctors' },
 		{ label: 'Reports', href: '#reports' },
 		{ label: 'Settings', href: '#settings' }
 	];

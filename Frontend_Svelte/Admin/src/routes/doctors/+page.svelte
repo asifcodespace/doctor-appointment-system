@@ -1,0 +1,84 @@
+<script lang="ts">
+	import {
+		DoctorScheduleHeader,
+		WeekDayStrip,
+		DayTimeline,
+		DaySummaryCard,
+		WorkingHoursCard,
+		TimeOffCard,
+		EditAvailabilityModal,
+		AddTimeOffModal
+	} from '#lib/components/doctors/schedule';
+	import {
+		AppointmentDetailsDrawer,
+		BookAppointmentModal
+	} from '#lib/components/appointments';
+	import { createDoctorScheduleState } from '#lib/state/doctorSchedule.svelte';
+
+	const schedule = createDoctorScheduleState();
+</script>
+
+<svelte:head>
+	<title>Doctor Schedule | MediDesk Admin</title>
+</svelte:head>
+
+<main class="box-border flex min-w-0 flex-1 flex-col gap-5.5 px-10 py-8">
+	<DoctorScheduleHeader
+		doctor={schedule.doctor}
+		onEditAvailability={() => (schedule.availabilityModalOpen = true)}
+		onBookAppointment={() => schedule.openBookModal()}
+	/>
+
+	<WeekDayStrip
+		weekDays={schedule.weekDays}
+		selectedDayId={schedule.selectedDayId}
+		onSelectDay={schedule.selectDay}
+	/>
+
+	<div class="grid grid-cols-1 gap-5 lg:grid-cols-[1.6fr_1fr]">
+		<DayTimeline
+			day={schedule.selectedDay}
+			isLoading={schedule.isLoading}
+			errorMessage={schedule.errorMessage}
+			onRetry={schedule.retryLoad}
+			onSelectBooked={schedule.openAppointmentDetails}
+			onBookFreeSlot={(time) => schedule.openBookModal(time)}
+		/>
+
+		<div class="flex min-w-0 flex-col gap-5">
+			<DaySummaryCard summary={schedule.daySummary} />
+			<WorkingHoursCard config={schedule.workingHours} />
+			<TimeOffCard
+				entries={schedule.timeOff}
+				onAddTimeOff={() => (schedule.timeOffModalOpen = true)}
+			/>
+		</div>
+	</div>
+</main>
+
+<AppointmentDetailsDrawer
+	appointment={schedule.selectedAppointment}
+	onClose={schedule.closeAppointmentDetails}
+	onStatusChange={schedule.handleStatusChange}
+	onReschedule={() => schedule.closeAppointmentDetails()}
+	onRequestCancel={() => schedule.closeAppointmentDetails()}
+/>
+
+<BookAppointmentModal
+	open={schedule.bookModalOpen}
+	onClose={schedule.closeBookModal}
+	onConfirm={schedule.handleBookingConfirm}
+/>
+
+<EditAvailabilityModal
+	open={schedule.availabilityModalOpen}
+	config={schedule.workingHours}
+	onClose={() => (schedule.availabilityModalOpen = false)}
+	onSave={(updated) => (schedule.workingHours = updated)}
+/>
+
+<AddTimeOffModal
+	open={schedule.timeOffModalOpen}
+	onClose={() => (schedule.timeOffModalOpen = false)}
+	onAdd={schedule.addTimeOff}
+/>
