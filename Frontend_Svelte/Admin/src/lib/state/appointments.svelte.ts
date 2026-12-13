@@ -111,9 +111,15 @@ export class AppointmentsController {
 		}
 		this.stats = completeAppointmentStats(this.stats, this.appointments);
 		try {
-			await updateAppointmentStatus(id, status);
+			const updated = await updateAppointmentStatus(id, status);
+			this.appointments = this.appointments.map((apt) => (apt.id === id ? updated : apt));
+			if (this.selectedAppointment?.id === id) {
+				this.selectedAppointment = updated;
+			}
+			const stats = await fetchAppointmentStats();
+			this.stats = completeAppointmentStats(stats, this.appointments);
 		} catch {
-			// Keep optimistic state if backend PATCH is not yet wired
+			await this.loadData();
 		}
 	};
 

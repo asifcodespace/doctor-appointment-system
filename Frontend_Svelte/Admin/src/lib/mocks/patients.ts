@@ -46,7 +46,7 @@ export const INITIAL_PATIENTS: PatientRecord[] = [
 		nextAppointmentDetails: {
 			date: 'Thu 19 Nov',
 			time: '14:00',
-			doctor: 'Dr. Nusrat Jahan',
+			doctor: 'Dr Nafis Tarafder',
 			department: 'General checkup'
 		},
 		allergiesAndConditions: ['Pollen allergy', 'Penicillin', 'Mild hypertension'],
@@ -58,25 +58,25 @@ export const INITIAL_PATIENTS: PatientRecord[] = [
 			{
 				date: '02 Nov 2026',
 				title: 'General checkup',
-				doctor: 'Dr. Nusrat Jahan',
+				doctor: 'Dr Nafis Tarafder',
 				status: 'Completed'
 			},
 			{
 				date: '14 Aug 2026',
 				title: 'Blood pressure review',
-				doctor: 'Dr. Karim Hasan',
+				doctor: 'Dr Nafis Tarafder',
 				status: 'Completed'
 			},
 			{
 				date: '03 May 2026',
 				title: 'Skin allergy consult',
-				doctor: 'Dr. Farhana Sultana',
+				doctor: 'Dr Nafis Tarafder',
 				status: 'Completed'
 			},
 			{
 				date: '19 Jan 2026',
 				title: 'Seasonal flu',
-				doctor: 'Dr. Nusrat Jahan',
+				doctor: 'Dr Nafis Tarafder',
 				status: 'Completed'
 			}
 		],
@@ -125,7 +125,7 @@ export const INITIAL_PATIENTS: PatientRecord[] = [
 		nextAppointmentDetails: {
 			date: 'Fri 14 Nov',
 			time: '11:00',
-			doctor: 'Dr. Nusrat Jahan',
+			doctor: 'Dr Nafis Tarafder',
 			department: 'Dermatology consultation'
 		},
 		notes: 'Mild eczema treatment ongoing. Follow-up evaluation scheduled.'
@@ -162,7 +162,7 @@ export const INITIAL_PATIENTS: PatientRecord[] = [
 		nextAppointmentDetails: {
 			date: 'Sat 15 Nov',
 			time: '09:00',
-			doctor: 'Dr. Nusrat Jahan',
+			doctor: 'Dr Nafis Tarafder',
 			department: 'Pediatric wellness exam'
 		},
 		notes: 'Annual pediatric checkup. Vaccination booster due.'
@@ -199,7 +199,7 @@ export const INITIAL_PATIENTS: PatientRecord[] = [
 		nextAppointmentDetails: {
 			date: 'Wed 26 Nov',
 			time: '10:30',
-			doctor: 'Dr. Nusrat Jahan',
+			doctor: 'Dr Nafis Tarafder',
 			department: 'Routine blood pressure review'
 		},
 		notes: 'Monitoring mild hypertension. Medication adherence is regular.'

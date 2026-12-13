@@ -1,4 +1,10 @@
-import { fetchAppointments, fetchAppointmentStats, fetchServerStatus } from '#lib/api';
+import {
+	completeAppointmentStats,
+	DEFAULT_DOCTOR,
+	fetchAppointments,
+	fetchAppointmentStats,
+	fetchServerStatus
+} from '#lib/api';
 import { INITIAL_DASHBOARD_DATA } from '#lib/mocks/dashboard';
 import type { DashboardData } from '#lib/types/dashboard';
 import { getAppointmentStatusStyle } from '#lib/utils/status';
@@ -25,33 +31,59 @@ export class DashboardController {
 				this.serverStatus.markConnected(srv.value);
 			}
 
-			if (
-				st.status === 'fulfilled' &&
-				typeof st.value.totalToday === 'number' &&
-				st.value.totalToday > 0
-			) {
-				const liveTotal = st.value.totalToday;
-				this.data.statusSummary.totalToday = liveTotal;
+			const liveAppointments =
+				apptsResult.status === 'fulfilled' ? apptsResult.value.appointments : [];
+
+			if (st.status === 'fulfilled') {
+				const stats = completeAppointmentStats(st.value, liveAppointments);
+				this.data.statusSummary.totalToday = stats.totalToday;
+				this.data.statusSummary.segments = [
+					{
+						label: 'Confirmed',
+						count: stats.confirmed,
+						color: '#34D399'
+					},
+					{
+						label: 'Pending',
+						count: stats.pending,
+						color: '#FBBF24'
+					},
+					{
+						label: 'Cancelled',
+						count: stats.cancelled,
+						color: '#FCA5A5'
+					}
+				];
 				if (this.data.metrics[0]) {
-					this.data.metrics[0].value = liveTotal;
+					this.data.metrics[0].value = stats.totalToday;
+				}
+				if (this.data.metrics[2]) {
+					this.data.metrics[2].value = stats.pending;
 				}
 			}
 
-			if (apptsResult.status === 'fulfilled' && apptsResult.value.appointments.length > 0) {
-				this.data.upcomingAppointments = apptsResult.value.appointments
-					.slice(0, 4)
-					.map((apt) => {
-						const timeMatch = apt.dateTime.match(/\d{2}:\d{2}/);
-						const time = timeMatch ? timeMatch[0] : apt.dateTime;
+			if (apptsResult.status === 'fulfilled') {
+				this.data.upcomingAppointments = liveAppointments.slice(0, 4).map((apt) => {
+					const timeMatch = apt.dateTime.match(/\d{2}:\d{2}/);
+					const time = timeMatch ? timeMatch[0] : apt.dateTime;
 
-						return {
-							time,
-							patientName: apt.patient.name,
-							doctorName: apt.doctor,
-							status: apt.status,
-							statusColor: getAppointmentStatusStyle(apt.status).color
-						};
-					});
+					return {
+						time,
+						patientName: apt.patient.name,
+						doctorName: apt.doctor?.trim() || DEFAULT_DOCTOR,
+						status: apt.status,
+						statusColor: getAppointmentStatusStyle(apt.status).color
+					};
+				});
+
+				this.data.doctorsOnDuty = [
+					{
+						name: DEFAULT_DOCTOR,
+						specialty: 'General Practitioner',
+						bookedPercentage: Math.min(100, liveAppointments.length * 10),
+						barColor: '#2DD4BF'
+					}
+				];
 			}
 		} catch {
 			this.serverStatus.markDisconnected();

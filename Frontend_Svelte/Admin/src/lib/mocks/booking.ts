@@ -2,28 +2,12 @@ import type { BookingDoctor, BookingStartStatus } from '#lib/types/booking';
 
 export const BOOKING_DOCTORS: BookingDoctor[] = [
 	{
-		id: 'dr-kh',
-		name: 'Dr. Karim Hasan',
-		specialty: 'Cardiology',
-		initials: 'KH',
+		id: 'dr-nt',
+		name: 'Dr Nafis Tarafder',
+		specialty: 'General Practitioner',
+		initials: 'NT',
 		avatarBg: '#2DD4BF',
-		nextFree: 'Tue 17 Nov'
-	},
-	{
-		id: 'dr-nj',
-		name: 'Dr. Nusrat Jahan',
-		specialty: 'General medicine',
-		initials: 'NJ',
-		avatarBg: '#E6C27A',
-		nextFree: 'Tue 17 Nov'
-	},
-	{
-		id: 'dr-fs',
-		name: 'Dr. Farhana Sultana',
-		specialty: 'Dermatology',
-		initials: 'FS',
-		avatarBg: '#F472B6',
-		nextFree: 'Wed 18 Nov'
+		nextFree: 'Today'
 	}
 ];
 

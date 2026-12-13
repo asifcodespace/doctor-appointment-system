@@ -34,7 +34,7 @@
 │   │   └── handlers/
 │   │       ├── appointment/          # CRUD endpoints for appointments & stats
 │   │       └── server_status/        # GET /server/status endpoint
-│   ├── migrations/                   # SQL migration files
+│   ├── migrations/                   # SQL migration files, including appointment status
 │   └── infra/db/                     # PostgreSQL connection & migration runner
 └── Frontend_Svelte/
     ├── Admin/                        # Admin portal SvelteKit application
@@ -144,9 +144,9 @@
 |---|---|---|---|
 | `GET` | `/server/status` | `server_status.GetStatus` | Health check, returns `{connected: true, lastSyncSeconds: 0, timestamp: ...}` |
 | `GET` | `/appointments` | `appointment.GetAppointments` | List appointments (supports `?search=`, `?page=`, `?limit=`) |
-| `GET` | `/appointments/stats` | `appointment.GetAppointmentStats` | Returns summary counts: `{totalToday: number}` |
+| `GET` | `/appointments/stats` | `appointment.GetAppointmentStats` | Returns `{totalToday, confirmed, pending, cancelled}` |
 | `POST` | `/appointments` | `appointment.CreateAppointment` | Create a new appointment booking |
-| `PATCH` | `/appointments/:id/status` | `appointment.UpdateStatus` | (Planned/Client) Update appointment status |
+| `PATCH` | `/appointments/:id/status` | `appointment.UpdateStatus` | Update appointment status and return the appointment |
 
 ---
 
@@ -158,6 +158,7 @@ Table: `appointments` (defined in `Backend_Go/migrations/000002-create-appointme
 - `phone`: `VARCHAR(50) NOT NULL`
 - `reason`: `VARCHAR(255)`
 - `message`: `TEXT`
+- `status`: `VARCHAR(50) NOT NULL DEFAULT 'Pending'`
 - `created_at`: `TIMESTAMP DEFAULT CURRENT_TIMESTAMP`
 - `updated_at`: `TIMESTAMP DEFAULT CURRENT_TIMESTAMP`
 

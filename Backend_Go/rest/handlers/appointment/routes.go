@@ -24,4 +24,10 @@ func (h *Handler) RegisterRoutes(mux *http.ServeMux, manager *middleware.Manager
 			http.HandlerFunc(h.GetAppointmentStats),
 		),
 	)
+	mux.Handle(
+		"PATCH /appointments/{id}/status",
+		manager.With(
+			http.HandlerFunc(h.UpdateStatus),
+		),
+	)
 }

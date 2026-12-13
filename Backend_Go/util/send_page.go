@@ -15,13 +15,21 @@ type PaginatedData struct {
 }
 
 func SendPage(w http.ResponseWriter, data any, page, limit, totalcnt int64) {
+	totalPages := int64(0)
+	if limit > 0 {
+		totalPages = (totalcnt + limit - 1) / limit
+	}
+	if totalPages < 1 {
+		totalPages = 1
+	}
+
 	paginatedData := PaginatedData{
 		Data: data,
 		Pagination: Pagination{
 			Page:       page,
 			Limit:      limit,
 			TotalItems: totalcnt,
-			TotalPages: totalcnt / limit,
+			TotalPages: totalPages,
 		},
 	}
 	SendData(w, http.StatusOK, paginatedData)

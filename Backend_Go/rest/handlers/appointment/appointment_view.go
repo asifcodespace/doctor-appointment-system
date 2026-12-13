@@ -31,11 +31,16 @@ type appointmentView struct {
 	Patient  patientView `json:"patient"`
 	DateTime string      `json:"dateTime,omitempty"`
 	Type     string      `json:"type,omitempty"`
+	Status   string      `json:"status,omitempty"`
 }
 
 func toAppointmentView(item domain.Appointment) appointmentView {
 	id := strconv.Itoa(item.ID)
 	name := strings.TrimSpace(item.Name)
+	colorIndex := item.ID % len(avatarColors)
+	if colorIndex < 0 {
+		colorIndex = -colorIndex
+	}
 
 	return appointmentView{
 		ID: id,
@@ -43,10 +48,11 @@ func toAppointmentView(item domain.Appointment) appointmentView {
 			Name:     name,
 			ID:       "#APT-" + id,
 			Initials: initials(name),
-			AvatarBg: avatarColors[item.ID%len(avatarColors)],
+			AvatarBg: avatarColors[colorIndex],
 		},
 		DateTime: formatDateTime(item.CreatedAt),
 		Type:     strings.TrimSpace(item.Reason),
+		Status:   strings.TrimSpace(item.Status),
 	}
 }
 

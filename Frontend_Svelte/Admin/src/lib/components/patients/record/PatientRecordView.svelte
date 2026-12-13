@@ -39,7 +39,7 @@
 					{
 						date: patient.lastVisit,
 						title: 'General consultation',
-						doctor: 'Dr. Nusrat Jahan',
+						doctor: 'Dr Nafis Tarafder',
 						status: 'Completed' as const
 					}
 				]

@@ -12,6 +12,13 @@ export const DEFAULT_DOCTOR = 'Dr Nafis Tarafder';
 const DEFAULT_STATUS: AppointmentStatus = 'Pending';
 const DEFAULT_TYPE = 'General Check-up';
 const DEFAULT_AVATAR_BG = '#6D5EF5';
+const KNOWN_STATUSES: AppointmentStatus[] = [
+	'Confirmed',
+	'Pending',
+	'Checked in',
+	'Cancelled',
+	'Completed'
+];
 
 /**
  * Fill fields the appointments table does not store.
@@ -34,7 +41,8 @@ export function withAppointmentDefaults(
 		doctor: apt.doctor?.trim() || DEFAULT_DOCTOR,
 		dateTime: apt.dateTime?.trim() || 'Today',
 		type: apt.type?.trim() || DEFAULT_TYPE,
-		status: apt.status ?? DEFAULT_STATUS
+		status:
+			apt.status && KNOWN_STATUSES.includes(apt.status) ? apt.status : DEFAULT_STATUS
 	};
 }
 

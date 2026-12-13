@@ -120,5 +120,6 @@ export async function updateAppointmentStatus(
 		body: JSON.stringify({ status })
 	});
 
-	return handleResponse<Appointment>(res);
+	const data = await handleResponse<Partial<Appointment>>(res);
+	return withAppointmentDefaults(data);
 }

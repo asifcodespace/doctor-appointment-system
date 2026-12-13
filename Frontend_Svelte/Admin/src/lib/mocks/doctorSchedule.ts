@@ -8,9 +8,9 @@ import type {
 
 export const DEFAULT_DOCTOR_PROFILE: DoctorScheduleProfile = {
 	id: 'doc-kh',
-	name: 'Dr. Karim Hasan',
-	initials: 'KH',
-	department: 'Cardiology',
+	name: 'Dr Nafis Tarafder',
+	initials: 'NT',
+	department: 'General Practitioner',
 	status: 'On duty'
 };
 
@@ -57,7 +57,7 @@ function makeAppointment(
 			initials,
 			avatarBg: '#14B8A6'
 		},
-		doctor: 'Dr. Karim Hasan',
+		doctor: 'Dr Nafis Tarafder',
 		dateTime: `${date} · ${time}`,
 		type: reason,
 		status

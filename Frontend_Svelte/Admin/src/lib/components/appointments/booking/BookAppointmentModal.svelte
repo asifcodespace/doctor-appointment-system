@@ -26,7 +26,7 @@
 	} = $props();
 
 	let days = $state(buildUpcomingDays(6));
-	let selectedDoctor = $state<BookingDoctor>(BOOKING_DOCTORS[1]);
+	let selectedDoctor = $state<BookingDoctor>(BOOKING_DOCTORS[0]);
 	let selectedDayIndex = $state(2);
 	let selectedTime = $state('10:30');
 	let startAs = $state<BookingStartStatus>('Confirmed');
@@ -35,7 +35,7 @@
 	$effect(() => {
 		if (open) {
 			days = buildUpcomingDays(6);
-			selectedDoctor = BOOKING_DOCTORS[1];
+			selectedDoctor = BOOKING_DOCTORS[0];
 			selectedDayIndex = 2;
 			selectedTime = '10:30';
 			startAs = 'Confirmed';

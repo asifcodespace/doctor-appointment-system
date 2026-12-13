@@ -58,28 +58,28 @@ export const INITIAL_UPCOMING: UpcomingAppointmentItem[] = [
 	{
 		time: '09:30',
 		patientName: 'Amina Rahman',
-		doctorName: 'Dr. Karim Hasan',
+		doctorName: 'Dr Nafis Tarafder',
 		status: 'Confirmed',
 		statusColor: '#34D399'
 	},
 	{
 		time: '10:15',
 		patientName: 'Tanvir Islam',
-		doctorName: 'Dr. Nusrat Jahan',
+		doctorName: 'Dr Nafis Tarafder',
 		status: 'Pending',
 		statusColor: '#FBBF24'
 	},
 	{
 		time: '11:00',
 		patientName: 'Sadia Akter',
-		doctorName: 'Dr. Karim Hasan',
+		doctorName: 'Dr Nafis Tarafder',
 		status: 'Confirmed',
 		statusColor: '#34D399'
 	},
 	{
 		time: '12:45',
 		patientName: 'Mahin Hossain',
-		doctorName: 'Dr. Farhana Sultana',
+		doctorName: 'Dr Nafis Tarafder',
 		status: 'Checked in',
 		statusColor: '#7DD3FC'
 	}
@@ -87,28 +87,10 @@ export const INITIAL_UPCOMING: UpcomingAppointmentItem[] = [
 
 export const INITIAL_DOCTORS: DoctorOnDuty[] = [
 	{
-		name: 'Dr. Karim Hasan',
-		specialty: 'Cardiology',
-		bookedPercentage: 80,
+		name: 'Dr Nafis Tarafder',
+		specialty: 'General Practitioner',
+		bookedPercentage: 0,
 		barColor: '#2DD4BF'
-	},
-	{
-		name: 'Dr. Nusrat Jahan',
-		specialty: 'General',
-		bookedPercentage: 62,
-		barColor: '#E6C27A'
-	},
-	{
-		name: 'Dr. Farhana Sultana',
-		specialty: 'Dermatology',
-		bookedPercentage: 45,
-		barColor: '#7DD3FC'
-	},
-	{
-		name: 'Dr. Imran Chowdhury',
-		specialty: 'Pediatrics',
-		bookedPercentage: 30,
-		barColor: '#A78BFA'
 	}
 ];
 
