@@ -80,6 +80,7 @@
 
 <AddTimeOffModal
 	open={schedule.timeOffModalOpen}
+	doctor={schedule.doctor}
 	onClose={() => (schedule.timeOffModalOpen = false)}
 	onAdd={schedule.addTimeOff}
 />
