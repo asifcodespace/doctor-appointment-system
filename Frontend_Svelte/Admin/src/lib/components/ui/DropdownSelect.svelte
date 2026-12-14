@@ -23,6 +23,7 @@
 
 	let isOpen = $state(false);
 	let openUpward = $state(false);
+	let containerRef = $state<HTMLDivElement | null>(null);
 	let triggerRef = $state<HTMLButtonElement | null>(null);
 
 	let selectedOption = $derived(options.find((opt) => opt.value === value) ?? options[0]);
@@ -43,9 +44,17 @@
 		onSelect(optionValue);
 		isOpen = false;
 	}
+
+	function handleWindowPointerDown(e: PointerEvent) {
+		if (isOpen && containerRef && !containerRef.contains(e.target as Node)) {
+			isOpen = false;
+		}
+	}
 </script>
 
-<div class="relative">
+<svelte:window onpointerdown={handleWindowPointerDown} />
+
+<div bind:this={containerRef} class="relative">
 	<button
 		bind:this={triggerRef}
 		type="button"

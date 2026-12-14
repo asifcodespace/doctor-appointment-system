@@ -1,86 +1,61 @@
 <script lang="ts">
 	import {
-		DoctorScheduleHeader,
-		WeekDayStrip,
-		DayTimeline,
-		DaySummaryCard,
-		WorkingHoursCard,
-		TimeOffCard,
-		EditAvailabilityModal,
-		AddTimeOffModal
-	} from '#lib/components/doctors/schedule';
-	import {
-		AppointmentDetailsDrawer,
-		BookAppointmentModal
-	} from '#lib/components/appointments';
-	import { createDoctorScheduleState } from '#lib/state/doctorSchedule.svelte';
+		DoctorCard,
+		DoctorFormModal,
+		DoctorsHeader,
+		DoctorsStats
+	} from '#lib/components/doctors/directory';
+	import { DOCTOR_SPECIALTY_TABS } from '#lib/mocks/doctors';
+	import { createDoctorsState } from '#lib/state/doctors.svelte';
 
-	const schedule = createDoctorScheduleState();
+	const state = createDoctorsState();
 </script>
 
 <svelte:head>
-	<title>Doctor Schedule | MediDesk Admin</title>
+	<title>Doctors | MediDesk Admin</title>
 </svelte:head>
 
 <main class="box-border flex min-w-0 flex-1 flex-col gap-5.5 px-10 py-8">
-	<DoctorScheduleHeader
-		doctor={schedule.doctor}
-		onEditAvailability={() => (schedule.availabilityModalOpen = true)}
-		onBookAppointment={() => schedule.openBookModal()}
-	/>
+	<DoctorsHeader bind:searchQuery={state.searchQuery} onAddDoctor={state.openAddModal} />
 
-	<WeekDayStrip
-		weekDays={schedule.weekDays}
-		selectedDayId={schedule.selectedDayId}
-		onSelectDay={schedule.selectDay}
-	/>
+	<DoctorsStats stats={state.stats} />
 
-	<div class="grid grid-cols-1 gap-5 lg:grid-cols-[1.6fr_1fr]">
-		<DayTimeline
-			day={schedule.selectedDay}
-			isLoading={schedule.isLoading}
-			errorMessage={schedule.errorMessage}
-			onRetry={schedule.retryLoad}
-			onSelectBooked={schedule.openAppointmentDetails}
-			onBookFreeSlot={(time) => schedule.openBookModal(time)}
-		/>
-
-		<div class="flex min-w-0 flex-col gap-5">
-			<DaySummaryCard summary={schedule.daySummary} />
-			<WorkingHoursCard config={schedule.workingHours} />
-			<TimeOffCard
-				entries={schedule.timeOff}
-				onAddTimeOff={() => (schedule.timeOffModalOpen = true)}
-			/>
-		</div>
+	<div class="flex flex-wrap gap-1.5">
+		{#each DOCTOR_SPECIALTY_TABS as tab}
+			{@const active = state.selectedSpecialty === tab}
+			<button
+				type="button"
+				onclick={() => (state.selectedSpecialty = tab)}
+				class="cursor-pointer rounded-full border-0 px-4 py-2 text-xs font-semibold transition {active
+					? 'bg-brand-active text-white'
+					: 'bg-transparent text-text-secondary hover:text-white'}"
+			>
+				{tab}
+			</button>
+		{/each}
 	</div>
+
+	{#if state.filteredDoctors.length === 0}
+		<div
+			class="flex flex-col items-center justify-center rounded-3xl border border-brand-border bg-brand-card py-14 text-center"
+		>
+			<p class="text-base font-semibold text-white">No doctors found</p>
+			<p class="mt-1 text-xs text-text-secondary">
+				Try adjusting your search query or specialty filter.
+			</p>
+		</div>
+	{:else}
+		<section class="grid grid-cols-1 gap-4.5 md:grid-cols-2 xl:grid-cols-3">
+			{#each state.filteredDoctors as doctor (doctor.id)}
+				<DoctorCard {doctor} onEdit={state.openEditModal} />
+			{/each}
+		</section>
+	{/if}
 </main>
 
-<AppointmentDetailsDrawer
-	appointment={schedule.selectedAppointment}
-	onClose={schedule.closeAppointmentDetails}
-	onStatusChange={schedule.handleStatusChange}
-	onReschedule={() => schedule.closeAppointmentDetails()}
-	onRequestCancel={() => schedule.closeAppointmentDetails()}
-/>
-
-<BookAppointmentModal
-	open={schedule.bookModalOpen}
-	onClose={schedule.closeBookModal}
-	onConfirm={schedule.handleBookingConfirm}
-/>
-
-<EditAvailabilityModal
-	open={schedule.availabilityModalOpen}
-	doctor={schedule.doctor}
-	config={schedule.workingHours}
-	onClose={() => (schedule.availabilityModalOpen = false)}
-	onSave={(updated) => (schedule.workingHours = updated)}
-/>
-
-<AddTimeOffModal
-	open={schedule.timeOffModalOpen}
-	doctor={schedule.doctor}
-	onClose={() => (schedule.timeOffModalOpen = false)}
-	onAdd={schedule.addTimeOff}
+<DoctorFormModal
+	open={state.formModalOpen}
+	doctor={state.editingDoctor}
+	onClose={state.closeFormModal}
+	onSave={state.saveDoctor}
 />

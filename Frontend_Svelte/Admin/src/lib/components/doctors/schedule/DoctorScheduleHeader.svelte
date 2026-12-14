@@ -21,7 +21,7 @@
 		</span>
 		<div>
 			<a
-				href="/appointments"
+				href="/doctors"
 				class="text-3.25 font-semibold text-brand-teal no-underline hover:underline"
 			>
 				← Back to doctors

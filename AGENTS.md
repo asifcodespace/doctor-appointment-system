@@ -34,3 +34,4 @@
   - Write `rounded-0.75` instead of `rounded-[3px]`.
   - Write `z-100` instead of `z-[100]`.
   - Prefer native numerical utility classes (e.g. `z-100`, `w-4.5`, `max-w-35`, `min-h-225`) over bracketed arbitrary syntax like `z-[100]`, `w-[18px]`, `max-w-[140px]`, `min-h-[900px]`.
+- Always use the custom `@theme` color tokens defined in `Frontend_Svelte/Admin/src/app.css` (e.g. `bg-brand-active`, `bg-brand-card`, `border-brand-border`, `text-brand-teal`, `text-text-secondary`) instead of raw hex values like `bg-[#1F2849]`, `bg-[#141A2C]`, `border-[#232C48]`, `text-[#2DD4BF]`, or `text-[#9AA6BF]`.

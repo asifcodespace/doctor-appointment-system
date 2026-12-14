@@ -45,7 +45,8 @@
     │   │   │   ├── types/            # Pure TypeScript types & interfaces
     │   │   │   │   ├── appointment.ts # Appointment, Patient, Stats, ServerStatus, Pagination types
     │   │   │   │   ├── booking.ts    # BookingDoctor, BookingStartStatus, BookingPayload types
-    │   │   │   │   ├── dashboard.ts  # Types for metrics, charts, donut, list, doctors
+    │   │   │   │   │   ├── dashboard.ts  # Types for metrics, charts, donut, list, doctors
+    │   │   │   │   ├── doctor.ts     # Types for doctor directory profiles & stats
     │   │   │   │   ├── patient.ts    # Types for patients, statuses, stats, and profile records
     │   │   │   │   └── ui.ts         # Shared UI component types (DropdownOption)
     │   │   │   ├── mocks/            # Seed/mock data & static option lists
@@ -53,11 +54,13 @@
     │   │   │   │   ├── appointments.ts # Seed appointments, stats, server status, filter tabs
     │   │   │   │   ├── booking.ts    # Booking doctors, time slots, start statuses, cancel reasons
     │   │   │   │   ├── dashboard.ts  # Default dashboard seed data matching design reference
+    │   │   │   │   ├── doctors.ts    # Seed doctors directory profiles, stats & filter tabs
     │   │   │   │   └── patients.ts   # Seed patients & form/filter option lists
     │   │   │   ├── state/            # Svelte 5 rune page & layout controllers
     │   │   │   │   ├── index.ts
     │   │   │   │   ├── appointments.svelte.ts # Appointments page state, pagination & handlers
     │   │   │   │   ├── dashboard.svelte.ts    # Dashboard live sync & data state
+    │   │   │   │   ├── doctors.svelte.ts      # Doctors directory filtering & modal state
     │   │   │   │   ├── patients.svelte.ts     # Patients filtering, record & modal state
     │   │   │   │   └── serverStatus.svelte.ts # Shared backend status context & polling
     │   │   │   ├── utils/
@@ -108,6 +111,13 @@
     │   │   │       │       ├── AppointmentDetailsDrawer.svelte
     │   │   │       │       ├── AppointmentDetailsInfo.svelte
     │   │   │       │       └── AppointmentDetailsActions.svelte
+    │   │   │       ├── doctors/      # Modular doctors directory & schedule components
+    │   │   │       │   └── directory/
+    │   │   │       │       ├── index.ts
+    │   │   │       │       ├── DoctorsHeader.svelte
+    │   │   │       │       ├── DoctorsStats.svelte
+    │   │   │       │       ├── DoctorCard.svelte
+    │   │   │       │       └── DoctorFormModal.svelte
     │   │   │       └── patients/     # Modular patients component suite
     │   │   │           ├── index.ts
     │   │   │           ├── PatientsHeader.svelte
@@ -129,6 +139,8 @@
     │   │       ├── +layout.svelte            # Shared app shell, Sidebar & server status polling
     │   │       ├── +page.svelte              # Main dashboard view
     │   │       ├── appointments/+page.svelte # Appointments management view
+    │   │       ├── doctors/+page.svelte      # Doctors directory & team overview
+    │   │       ├── doctors/schedule/+page.svelte # Doctor schedule & availability view
     │   │       └── patients/+page.svelte     # Patients management portal view
     │   └── package.json              # Runs on port 5174 (`npm run dev`)
     └── Client/                       # Patient brand & booking SvelteKit website
