@@ -19,6 +19,15 @@ export interface DoctorProfile {
 	workingDays: boolean[];
 	appointmentsToday: number;
 	nextFreeSlot: string;
+	qualifications?: string;
+	roomNumber?: string;
+	phone?: string;
+	email?: string;
+	photoUrl?: string;
+	startsAt?: string;
+	endsAt?: string;
+	timePerVisit?: string;
+	sendInvite?: boolean;
 }
 
 export interface DoctorDirectoryStats {
