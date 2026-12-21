@@ -30,9 +30,14 @@
 	/>
 
 	<WeekDayStrip
+		weekLabel={schedule.weekLabel}
+		isCurrentWeek={schedule.isCurrentWeek}
 		weekDays={schedule.weekDays}
 		selectedDayId={schedule.selectedDayId}
 		onSelectDay={schedule.selectDay}
+		onPrevWeek={schedule.prevWeek}
+		onNextWeek={schedule.nextWeek}
+		onThisWeek={schedule.goToCurrentWeek}
 	/>
 
 	<div class="grid grid-cols-1 gap-5 lg:grid-cols-[1.6fr_1fr]">

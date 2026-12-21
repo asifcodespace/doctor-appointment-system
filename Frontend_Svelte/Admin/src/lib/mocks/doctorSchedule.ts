@@ -322,3 +322,102 @@ export const DEFAULT_WEEK_SCHEDULE: WeekDaySchedule[] = [
 		slots: []
 	}
 ];
+
+const MONTH_NAMES = [
+	'January',
+	'February',
+	'March',
+	'April',
+	'May',
+	'June',
+	'July',
+	'August',
+	'September',
+	'October',
+	'November',
+	'December'
+];
+
+const WEEKDAY_NAMES = [
+	'Sunday',
+	'Monday',
+	'Tuesday',
+	'Wednesday',
+	'Thursday',
+	'Friday',
+	'Saturday'
+];
+
+/**
+ * Builds a 7-day schedule and week label for a given week offset relative to
+ * the base week (Monday, 16 November 2026).
+ */
+export function buildWeekSchedule(weekOffset: number): {
+	weekLabel: string;
+	days: WeekDaySchedule[];
+} {
+	if (weekOffset === 0) {
+		return {
+			weekLabel: 'Week of 16 November',
+			days: DEFAULT_WEEK_SCHEDULE
+		};
+	}
+
+	const baseMonday = new Date(2026, 10, 16); // 16 November 2026
+	baseMonday.setDate(baseMonday.getDate() + weekOffset * 7);
+
+	const weekLabel = `Week of ${baseMonday.getDate()} ${MONTH_NAMES[baseMonday.getMonth()]}`;
+
+	const days: WeekDaySchedule[] = DEFAULT_WEEK_SCHEDULE.map((template, index) => {
+		const date = new Date(baseMonday);
+		date.setDate(baseMonday.getDate() + index);
+
+		const dayNumber = String(date.getDate());
+		const monthName = MONTH_NAMES[date.getMonth()];
+		const fullDayName = WEEKDAY_NAMES[date.getDay()];
+		const fullDateLabel = `${fullDayName}, ${dayNumber} ${monthName}`;
+
+		// Shift booked/free status slightly for non-off days so adjacent weeks feel distinct
+		const slots = template.slots.map((slot, slotIdx) => {
+			if (slot.type !== 'booked' && slot.type !== 'free') return slot;
+			const shouldSwap = Math.abs(weekOffset) % 2 === 1 && (slotIdx + Math.abs(weekOffset)) % 3 === 0;
+			if (shouldSwap && slot.type === 'booked' && weekOffset > 0) {
+				return {
+					id: `${slot.id}-w${weekOffset}`,
+					time: slot.time,
+					type: 'free' as const
+				};
+			}
+			if (slot.type === 'booked' && slot.appointment) {
+				return {
+					...slot,
+					id: `${slot.id}-w${weekOffset}`,
+					appointment: {
+						...slot.appointment,
+						id: `${slot.appointment.id}-w${weekOffset}`,
+						dateTime: `${template.dayShort} ${dayNumber} · ${slot.time}`
+					}
+				};
+			}
+			return {
+				...slot,
+				id: `${slot.id}-w${weekOffset}`
+			};
+		});
+
+		const bookedCount = template.isOff
+			? 0
+			: slots.filter((s) => s.type === 'booked').length;
+
+		return {
+			...template,
+			id: `w${weekOffset}-${template.dayShort.toLowerCase()}-${dayNumber}`,
+			dayNumber,
+			fullDateLabel,
+			bookedCount,
+			slots
+		};
+	});
+
+	return { weekLabel, days };
+}

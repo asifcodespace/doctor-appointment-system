@@ -9,6 +9,7 @@ import type {
 	WorkingHoursConfig
 } from '#lib/types/doctorSchedule';
 import {
+	buildWeekSchedule,
 	DEFAULT_DOCTOR_PROFILE,
 	DEFAULT_TIME_OFF,
 	DEFAULT_WEEK_SCHEDULE,
@@ -17,6 +18,8 @@ import {
 
 export function createDoctorScheduleState() {
 	let doctor = $state<DoctorScheduleProfile>(DEFAULT_DOCTOR_PROFILE);
+	let weekOffset = $state(0);
+	let weekLabel = $state('Week of 16 November');
 	let weekDays = $state<WeekDaySchedule[]>(DEFAULT_WEEK_SCHEDULE);
 	let selectedDayId = $state<string>(DEFAULT_WEEK_SCHEDULE[0].id);
 	let workingHours = $state<WorkingHoursConfig>(DEFAULT_WORKING_HOURS);
@@ -57,6 +60,30 @@ export function createDoctorScheduleState() {
 
 	function selectDay(dayId: string) {
 		selectedDayId = dayId;
+	}
+
+	function setWeek(nextOffset: number) {
+		const prevIndex = weekDays.findIndex((d) => d.id === selectedDayId);
+		const safeIndex = prevIndex >= 0 ? prevIndex : 0;
+		weekOffset = nextOffset;
+		const generated = buildWeekSchedule(nextOffset);
+		weekLabel = generated.weekLabel;
+		weekDays = generated.days;
+		selectedDayId = generated.days[safeIndex]?.id ?? generated.days[0].id;
+	}
+
+	function prevWeek() {
+		setWeek(weekOffset - 1);
+	}
+
+	function nextWeek() {
+		setWeek(weekOffset + 1);
+	}
+
+	function goToCurrentWeek() {
+		if (weekOffset !== 0) {
+			setWeek(0);
+		}
 	}
 
 	function openAppointmentDetails(slot: TimelineSlot) {
@@ -169,6 +196,12 @@ export function createDoctorScheduleState() {
 		get doctor() {
 			return doctor;
 		},
+		get weekLabel() {
+			return weekLabel;
+		},
+		get isCurrentWeek() {
+			return weekOffset === 0;
+		},
 		get weekDays() {
 			return weekDays;
 		},
@@ -215,6 +248,9 @@ export function createDoctorScheduleState() {
 			timeOffModalOpen = v;
 		},
 		selectDay,
+		prevWeek,
+		nextWeek,
+		goToCurrentWeek,
 		openAppointmentDetails,
 		closeAppointmentDetails,
 		handleStatusChange,

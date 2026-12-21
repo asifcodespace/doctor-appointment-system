@@ -1,10 +1,10 @@
 <script lang="ts">
-	import type { DoctorScheduleProfile } from '#lib/types/doctorSchedule';
+	import type { DoctorScheduleProfile } from "#lib/types/doctorSchedule";
 
 	let {
 		doctor,
 		onEditAvailability,
-		onBookAppointment
+		onBookAppointment,
 	}: {
 		doctor: DoctorScheduleProfile;
 		onEditAvailability: () => void;
@@ -15,18 +15,18 @@
 <header class="flex flex-wrap items-center justify-between gap-4">
 	<div class="flex items-center gap-4.5">
 		<span
-			class="flex h-17 w-17 shrink-0 items-center justify-center rounded-full bg-teal-500 text-5.5 font-extrabold text-brand-bg"
+			class="flex h-17 w-17 shrink-0 items-center justify-center rounded-full bg-teal-500 text-2xl font-extrabold text-brand-bg"
 		>
 			{doctor.initials}
 		</span>
 		<div>
 			<a
 				href="/doctors"
-				class="text-3.25 font-semibold text-brand-teal no-underline hover:underline"
+				class="text-13px font-semibold text-brand-teal no-underline hover:underline"
 			>
 				← Back to doctors
 			</a>
-			<h1 class="mt-1 text-7.5 font-extrabold tracking-tight text-white">
+			<h1 class="mt-1 text-3xl font-extrabold tracking-tight text-white">
 				{doctor.name}
 			</h1>
 			<p class="mt-1 text-sm text-text-secondary">
@@ -37,7 +37,7 @@
 
 	<div class="flex flex-wrap items-center gap-3">
 		<span
-			class="rounded-full bg-status-green/14 px-3.5 py-1.75 text-3.25 font-bold text-status-green"
+			class="rounded-full bg-status-green/14 px-3.5 py-1.75 text-13px font-bold text-status-green"
 		>
 			{doctor.status}
 		</span>
