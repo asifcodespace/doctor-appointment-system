@@ -8,13 +8,13 @@
 		TimeOffCard,
 		EditAvailabilityModal,
 		AddTimeOffModal,
-		DeleteTimeOffModal
-	} from '#lib/components/doctors/schedule';
+		DeleteTimeOffModal,
+	} from "#lib/components/doctors/schedule";
 	import {
 		AppointmentDetailsDrawer,
-		BookAppointmentModal
-	} from '#lib/components/appointments';
-	import { createDoctorScheduleState } from '#lib/state/doctorSchedule.svelte';
+		BookAppointmentModal,
+	} from "#lib/components/appointments";
+	import { createDoctorScheduleState } from "#lib/state/doctorSchedule.svelte";
 
 	const schedule = createDoctorScheduleState();
 </script>
@@ -44,9 +44,11 @@
 	<div class="grid grid-cols-1 gap-5 lg:grid-cols-[1.6fr_1fr]">
 		<DayTimeline
 			day={schedule.selectedDay}
+			doctorName={schedule.doctor.name}
 			isLoading={schedule.isLoading}
 			errorMessage={schedule.errorMessage}
 			onRetry={schedule.retryLoad}
+			onEditAvailability={() => (schedule.availabilityModalOpen = true)}
 			onSelectBooked={schedule.openAppointmentDetails}
 			onBookFreeSlot={(time) => schedule.openBookModal(time)}
 		/>

@@ -4,19 +4,28 @@
 
 	let {
 		day,
+		doctorName = 'This doctor',
 		isLoading = false,
 		errorMessage = null,
 		onRetry,
+		onEditAvailability,
 		onSelectBooked,
 		onBookFreeSlot
 	}: {
 		day: WeekDaySchedule;
+		doctorName?: string;
 		isLoading?: boolean;
 		errorMessage?: string | null;
 		onRetry?: () => void;
+		onEditAvailability?: () => void;
 		onSelectBooked: (slot: TimelineSlot) => void;
 		onBookFreeSlot: (time: string) => void;
 	} = $props();
+
+	let weekdayPlural = $derived.by(() => {
+		const dayName = day.fullDateLabel.split(',')[0]?.trim();
+		return dayName ? `${dayName}s` : 'this day';
+	});
 </script>
 
 <section
@@ -24,7 +33,7 @@
 >
 	<div class="flex items-baseline justify-between gap-2 pb-1.5">
 		<h2 class="text-4.5 font-bold text-white">{day.fullDateLabel}</h2>
-		<span class="text-3.25 text-text-secondary">{day.workingHours}</span>
+		<span class="text-13px text-text-secondary">{day.workingHours}</span>
 	</div>
 
 	{#if isLoading}
@@ -45,22 +54,57 @@
 				<button
 					type="button"
 					onclick={onRetry}
-					class="min-h-10 cursor-pointer rounded-xl border border-brand-teal px-4 text-3.25 font-bold text-brand-teal hover:bg-brand-teal/10"
+					class="min-h-10 cursor-pointer rounded-xl border border-brand-teal px-4 text-13px font-bold text-brand-teal hover:bg-brand-teal/10"
 				>
 					Retry
 				</button>
 			{/if}
 		</div>
-	{:else if day.isOff || day.slots.length === 0}
+	{:else if day.isOff}
+		<div
+			class="flex flex-1 flex-col items-center justify-center gap-3.5 rounded-5 border border-dashed border-btn-border p-10 text-center"
+		>
+			<span
+				class="flex h-16 w-16 items-center justify-center rounded-full bg-btn-dark text-brand-teal"
+			>
+				<svg
+					aria-hidden="true"
+					width="28"
+					height="28"
+					viewBox="0 0 24 24"
+					fill="none"
+					stroke="currentColor"
+					stroke-width="2"
+					stroke-linecap="round"
+					stroke-linejoin="round"
+				>
+					<rect x="3" y="4" width="18" height="17" rx="3"></rect>
+					<path d="M8 2v4M16 2v4M3 10h18"></path>
+				</svg>
+			</span>
+			<h3 class="m-0 text-xl font-bold text-white">
+				{doctorName} does not work on {weekdayPlural}
+			</h3>
+			<p class="m-0 max-w-95 text-sm leading-relaxed text-text-secondary">
+				No appointments can be booked for this day. To change it, update the working days in the
+				availability settings.
+			</p>
+			{#if onEditAvailability}
+				<button
+					type="button"
+					onclick={onEditAvailability}
+					class="min-h-11.5 cursor-pointer rounded-3.5 border border-btn-border bg-btn-dark px-5.5 text-sm font-semibold text-text-primary transition-colors hover:border-btn-border-hover hover:bg-brand-active"
+				>
+					Edit availability
+				</button>
+			{/if}
+		</div>
+	{:else if day.slots.length === 0}
 		<div
 			class="flex flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-btn-border py-12 text-center"
 		>
 			<p class="text-base font-bold text-white">No appointments scheduled</p>
-			<p class="text-3.25 text-text-secondary">
-				{day.isOff
-					? 'This doctor is off duty on this day.'
-					: 'All slots are currently unscheduled.'}
-			</p>
+			<p class="text-13px text-text-secondary">All slots are currently unscheduled.</p>
 		</div>
 	{:else}
 		<div class="flex flex-col gap-3">
@@ -94,7 +138,7 @@
 							<button
 								type="button"
 								onclick={() => onBookFreeSlot(slot.time)}
-								class="min-h-11 cursor-pointer rounded-xl border border-brand-teal bg-transparent px-4 text-3.25 font-bold text-brand-teal transition-colors hover:bg-brand-teal/10"
+								class="min-h-11 cursor-pointer rounded-xl border border-brand-teal bg-transparent px-4 text-13px font-bold text-brand-teal transition-colors hover:bg-brand-teal/10"
 							>
 								Book
 							</button>
