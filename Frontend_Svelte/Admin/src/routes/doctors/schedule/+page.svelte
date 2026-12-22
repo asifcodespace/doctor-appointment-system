@@ -7,7 +7,8 @@
 		WorkingHoursCard,
 		TimeOffCard,
 		EditAvailabilityModal,
-		AddTimeOffModal
+		AddTimeOffModal,
+		DeleteTimeOffModal
 	} from '#lib/components/doctors/schedule';
 	import {
 		AppointmentDetailsDrawer,
@@ -55,7 +56,9 @@
 			<WorkingHoursCard config={schedule.workingHours} />
 			<TimeOffCard
 				entries={schedule.timeOff}
-				onAddTimeOff={() => (schedule.timeOffModalOpen = true)}
+				onAddTimeOff={schedule.openAddTimeOff}
+				onEditTimeOff={schedule.openEditTimeOff}
+				onDeleteTimeOff={schedule.requestDeleteTimeOff}
 			/>
 		</div>
 	</div>
@@ -86,6 +89,13 @@
 <AddTimeOffModal
 	open={schedule.timeOffModalOpen}
 	doctor={schedule.doctor}
-	onClose={() => (schedule.timeOffModalOpen = false)}
-	onAdd={schedule.addTimeOff}
+	editingEntry={schedule.editingTimeOff}
+	onClose={schedule.closeTimeOffModal}
+	onSave={schedule.saveTimeOff}
+/>
+
+<DeleteTimeOffModal
+	entry={schedule.deletingTimeOff}
+	onCancel={schedule.cancelDeleteTimeOff}
+	onConfirm={schedule.confirmDeleteTimeOff}
 />

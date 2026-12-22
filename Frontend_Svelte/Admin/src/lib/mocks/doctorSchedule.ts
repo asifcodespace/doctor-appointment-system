@@ -30,8 +30,32 @@ export const DEFAULT_WORKING_HOURS: WorkingHoursConfig = {
 };
 
 export const DEFAULT_TIME_OFF: TimeOffEntry[] = [
-	{ id: 'to-1', dateLabel: 'Sat 28 Nov', reason: 'Conference' },
-	{ id: 'to-2', dateLabel: '24 – 26 Dec', reason: 'Leave' }
+	{
+		id: 'to-1',
+		dateLabel: 'Sat 28 Nov',
+		reason: 'Conference',
+		type: 'Conference',
+		fromDate: 'Sat 28 Nov',
+		untilDate: '',
+		fullDays: true,
+		fromTime: '09:00',
+		untilTime: '17:00',
+		note: '',
+		blockBookings: true
+	},
+	{
+		id: 'to-2',
+		dateLabel: '24 – 26 Dec',
+		reason: 'Leave',
+		type: 'Leave',
+		fromDate: '24 Dec',
+		untilDate: '26 Dec',
+		fullDays: true,
+		fromTime: '09:00',
+		untilTime: '17:00',
+		note: '',
+		blockBookings: true
+	}
 ];
 
 function makeAppointment(

@@ -33,6 +33,8 @@ export function createDoctorScheduleState() {
 	let bookSlotTime = $state<string | null>(null);
 	let availabilityModalOpen = $state(false);
 	let timeOffModalOpen = $state(false);
+	let editingTimeOff = $state<TimeOffEntry | null>(null);
+	let deletingTimeOff = $state<TimeOffEntry | null>(null);
 
 	let selectedDay = $derived(
 		weekDays.find((d) => d.id === selectedDayId) ?? weekDays[0]
@@ -183,13 +185,46 @@ export function createDoctorScheduleState() {
 		}, 350);
 	}
 
-	function addTimeOff(dateLabel: string, reason: string) {
-		if (!dateLabel.trim() || !reason.trim()) return;
-		timeOff = [
-			...timeOff,
-			{ id: `to-${Date.now()}`, dateLabel: dateLabel.trim(), reason: reason.trim() }
-		];
+	function openAddTimeOff() {
+		editingTimeOff = null;
+		timeOffModalOpen = true;
+	}
+
+	function openEditTimeOff(entry: TimeOffEntry) {
+		editingTimeOff = entry;
+		timeOffModalOpen = true;
+	}
+
+	function closeTimeOffModal() {
 		timeOffModalOpen = false;
+		editingTimeOff = null;
+	}
+
+	function saveTimeOff(entryData: Omit<TimeOffEntry, 'id'>, existingId?: string) {
+		if (!entryData.dateLabel.trim() || !entryData.reason.trim()) return;
+		if (existingId) {
+			timeOff = timeOff.map((item) =>
+				item.id === existingId ? { ...item, ...entryData, id: existingId } : item
+			);
+		} else {
+			timeOff = [...timeOff, { ...entryData, id: `to-${Date.now()}` }];
+		}
+		closeTimeOffModal();
+	}
+
+	function requestDeleteTimeOff(entry: TimeOffEntry) {
+		deletingTimeOff = entry;
+	}
+
+	function cancelDeleteTimeOff() {
+		deletingTimeOff = null;
+	}
+
+	function confirmDeleteTimeOff() {
+		if (!deletingTimeOff) return;
+		const targetId = deletingTimeOff.id;
+		timeOff = timeOff.filter((item) => item.id !== targetId);
+		deletingTimeOff = null;
 	}
 
 	return {
@@ -247,6 +282,12 @@ export function createDoctorScheduleState() {
 		set timeOffModalOpen(v: boolean) {
 			timeOffModalOpen = v;
 		},
+		get editingTimeOff() {
+			return editingTimeOff;
+		},
+		get deletingTimeOff() {
+			return deletingTimeOff;
+		},
 		selectDay,
 		prevWeek,
 		nextWeek,
@@ -258,6 +299,12 @@ export function createDoctorScheduleState() {
 		closeBookModal,
 		handleBookingConfirm,
 		retryLoad,
-		addTimeOff
+		openAddTimeOff,
+		openEditTimeOff,
+		closeTimeOffModal,
+		saveTimeOff,
+		requestDeleteTimeOff,
+		cancelDeleteTimeOff,
+		confirmDeleteTimeOff
 	};
 }

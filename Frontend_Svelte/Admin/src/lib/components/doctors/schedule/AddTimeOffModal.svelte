@@ -1,20 +1,22 @@
 <script lang="ts">
 	import { DropdownSelect, Modal } from '#lib/components/ui';
-	import type { DoctorScheduleProfile } from '#lib/types/doctorSchedule';
+	import type { DoctorScheduleProfile, TimeOffEntry } from '#lib/types/doctorSchedule';
 	import type { DropdownOption } from '#lib/types/ui';
 
 	let {
 		open = false,
 		doctor,
+		editingEntry = null,
 		conflictingCount = 3,
 		onClose,
-		onAdd
+		onSave
 	}: {
 		open: boolean;
 		doctor?: DoctorScheduleProfile;
+		editingEntry?: TimeOffEntry | null;
 		conflictingCount?: number;
 		onClose: () => void;
-		onAdd: (dateLabel: string, reason: string) => void;
+		onSave: (entryData: Omit<TimeOffEntry, 'id'>, existingId?: string) => void;
 	} = $props();
 
 	const TIME_OFF_TYPE_OPTIONS: readonly DropdownOption<string>[] = [
@@ -33,8 +35,23 @@
 	let note = $state('');
 	let blockBookings = $state(true);
 
+	let isEditing = $derived(editingEntry !== null);
+
 	$effect(() => {
-		if (open) {
+		if (!open) return;
+
+		if (editingEntry) {
+			const [parsedType, ...restNote] = editingEntry.reason.split(' · ');
+			const [parsedFrom, parsedUntil] = editingEntry.dateLabel.split(' – ');
+			type = editingEntry.type ?? (parsedType || 'Leave');
+			fromDate = editingEntry.fromDate ?? (parsedFrom?.trim() || '');
+			untilDate = editingEntry.untilDate ?? (parsedUntil?.replace(/\s*\(.*\)$/, '').trim() || '');
+			fullDays = editingEntry.fullDays ?? true;
+			fromTime = editingEntry.fromTime ?? '09:00';
+			untilTime = editingEntry.untilTime ?? '17:00';
+			note = editingEntry.note ?? restNote.join(' · ');
+			blockBookings = editingEntry.blockBookings ?? true;
+		} else {
 			type = 'Leave';
 			fromDate = 'Mon 7 Dec 2026';
 			untilDate = 'Fri 11 Dec 2026';
@@ -58,21 +75,37 @@
 				: `${from}${fullDays ? '' : ` (${fromTime}–${untilTime})`}`;
 		const reason = note.trim() ? `${type} · ${note.trim()}` : type;
 
-		onAdd(dateLabel, reason);
+		onSave(
+			{
+				dateLabel,
+				reason,
+				type,
+				fromDate: from,
+				untilDate: until,
+				fullDays,
+				fromTime,
+				untilTime,
+				note: note.trim(),
+				blockBookings
+			},
+			editingEntry?.id
+		);
 	}
 </script>
 
 <Modal
 	{open}
 	{onClose}
-	ariaLabel="Add time off"
+	ariaLabel={isEditing ? 'Edit time off' : 'Add time off'}
 	maxWidthClass="max-w-160"
 	panelClass="rounded-[28px] border border-btn-border bg-brand-card p-8 shadow-2xl"
 >
 	<form onsubmit={handleSubmit} class="flex flex-col gap-5">
 		<div class="flex items-start justify-between gap-4">
 			<div>
-				<h2 class="m-0 text-2xl font-extrabold text-white">Add time off</h2>
+				<h2 class="m-0 text-2xl font-extrabold text-white">
+					{isEditing ? 'Edit time off' : 'Add time off'}
+				</h2>
 				{#if doctor}
 					<p class="mt-1.5 text-sm text-text-secondary">
 						{doctor.name} · {doctor.department}

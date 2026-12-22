@@ -49,6 +49,14 @@ export interface TimeOffEntry {
 	id: string;
 	dateLabel: string;
 	reason: string;
+	type?: string;
+	fromDate?: string;
+	untilDate?: string;
+	fullDays?: boolean;
+	fromTime?: string;
+	untilTime?: string;
+	note?: string;
+	blockBookings?: boolean;
 }
 
 export interface DaySummaryStats {
