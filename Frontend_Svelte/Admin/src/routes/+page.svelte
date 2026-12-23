@@ -27,16 +27,23 @@
 		dateStr={ctrl.data.greeting.dateStr}
 		headline={ctrl.data.greeting.headline}
 		subline={ctrl.data.greeting.subline}
-		onReviewPending={() => goto('/appointments')}
+		pendingCount={ctrl.pendingCount}
+		isLoading={ctrl.isRefreshing}
+		onReviewPending={() => goto('/appointments?status=Pending')}
 	/>
 
-	<StatCards metrics={ctrl.data.metrics} />
+	<StatCards metrics={ctrl.data.metrics} isLoading={ctrl.isRefreshing} />
 
 	<section class="grid grid-cols-1 gap-4.5 lg:grid-cols-[1.5fr_1fr]">
-		<WeeklyChart weeklyData={ctrl.data.weeklyAppointments} />
+		<WeeklyChart
+			weeklyData={ctrl.data.weeklyAppointments}
+			dateRange={ctrl.data.weeklyRange}
+			isLoading={ctrl.isRefreshing}
+		/>
 		<StatusDonut
 			totalToday={ctrl.data.statusSummary.totalToday}
 			segments={ctrl.data.statusSummary.segments}
+			isLoading={ctrl.isRefreshing}
 		/>
 	</section>
 

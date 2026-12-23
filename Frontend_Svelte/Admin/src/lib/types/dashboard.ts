@@ -10,12 +10,38 @@ export interface StatCardData {
 
 export interface WeeklyBar {
 	day: string;
+	date?: string;
 	count: number;
 	isHighlight?: boolean;
 }
 
+export interface WeeklyAppointmentsResponse {
+	startDate: string;
+	endDate: string;
+	days: WeeklyBar[];
+}
+
+export interface DashboardMetricsTrends {
+	appointments: number[];
+	newPatients: number[];
+	pending: number[];
+	cancellationRate: number[];
+}
+
+export interface DashboardMetricsResponse {
+	appointmentsToday: number;
+	appointmentsLastSameDay: number;
+	newPatientsThisWeek: number;
+	newPatientsLastWeek: number;
+	awaitingApprovalToday: number;
+	awaitingApprovalTotal: number;
+	cancellationRateCurrent: number;
+	cancellationRatePrevious: number;
+	trends: DashboardMetricsTrends;
+}
+
 export interface StatusSegment {
-	label: 'Confirmed' | 'Pending' | 'Cancelled';
+	label: 'Confirmed' | 'Pending' | 'Checked in' | 'Cancelled' | 'Completed';
 	count: number;
 	color: string;
 }
@@ -43,6 +69,10 @@ export interface DashboardData {
 	};
 	metrics: StatCardData[];
 	weeklyAppointments: WeeklyBar[];
+	weeklyRange?: {
+		startDate: string;
+		endDate: string;
+	};
 	statusSummary: {
 		totalToday: number;
 		segments: StatusSegment[];

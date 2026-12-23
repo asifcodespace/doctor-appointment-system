@@ -5,6 +5,7 @@ import type {
 	PaginatedAppointmentsResult,
 	Pagination
 } from '../types/appointment';
+import type { WeeklyAppointmentsResponse } from '../types/dashboard';
 import { withAppointmentDefaults } from '../utils/appointment';
 import { BASE_URL, handleResponse } from './client';
 
@@ -99,6 +100,21 @@ export async function fetchAppointmentStats(): Promise<Partial<AppointmentStats>
 	});
 
 	return handleResponse<Partial<AppointmentStats>>(res);
+}
+
+/**
+ * Fetch appointment counts for each day in the current Mon–Sun week.
+ *
+ * GET /appointments/weekly
+ */
+export async function fetchWeeklyAppointments(): Promise<WeeklyAppointmentsResponse> {
+	const res = await fetch(`${BASE_URL}/appointments/weekly`, {
+		method: 'GET',
+		headers: { 'Content-Type': 'application/json' },
+		credentials: 'include'
+	});
+
+	return handleResponse<WeeklyAppointmentsResponse>(res);
 }
 
 /**

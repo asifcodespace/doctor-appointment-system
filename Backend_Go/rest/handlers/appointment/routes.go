@@ -25,6 +25,12 @@ func (h *Handler) RegisterRoutes(mux *http.ServeMux, manager *middleware.Manager
 		),
 	)
 	mux.Handle(
+		"GET /appointments/weekly",
+		manager.With(
+			http.HandlerFunc(h.GetWeeklyAppointments),
+		),
+	)
+	mux.Handle(
 		"PATCH /appointments/{id}/status",
 		manager.With(
 			http.HandlerFunc(h.UpdateStatus),

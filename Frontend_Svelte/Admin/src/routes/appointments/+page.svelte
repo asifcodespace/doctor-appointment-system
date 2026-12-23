@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { page } from '$app/state';
 	import {
 		ServerErrorBanner,
 		AppointmentsHeader,
@@ -10,10 +11,16 @@
 		CancelAppointmentModal,
 		RescheduleAppointmentModal
 	} from '#lib';
-	import { AppointmentsController, useServerStatus } from '#lib/state';
+	import { APPOINTMENT_FILTER_TABS } from '#lib/mocks/appointments';
+	import { AppointmentsController, useServerStatus, type AppointmentFilter } from '#lib/state';
 	import { startPeriodicSync } from '#lib/utils/sync.svelte';
 
 	const ctrl = new AppointmentsController(useServerStatus());
+
+	const requestedStatus = page.url.searchParams.get('status');
+	if (requestedStatus && APPOINTMENT_FILTER_TABS.includes(requestedStatus as AppointmentFilter)) {
+		ctrl.activeFilter = requestedStatus as AppointmentFilter;
+	}
 
 	onMount(() =>
 		startPeriodicSync({

@@ -23,7 +23,9 @@ export interface AppointmentStats {
 	doctorCount: number;
 	confirmed: number;
 	pending: number;
+	checkedIn?: number;
 	cancelled: number;
+	completed?: number;
 }
 
 export interface ServerStatus {

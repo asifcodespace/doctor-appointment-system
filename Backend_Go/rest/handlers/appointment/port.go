@@ -8,6 +8,7 @@ type Service interface {
 	TotalCount(search string, status string) (int64, error)
 	CountToday() (int, error)
 	Stats() (domain.AppointmentStats, error)
+	WeeklySummary() (domain.WeeklyAppointmentsSummary, error)
 	GetByID(id int) (*domain.Appointment, error)
 	UpdateStatus(id int, status string) (*domain.Appointment, error)
 }

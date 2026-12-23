@@ -25,14 +25,20 @@
 ├── Backend_Go/
 │   ├── cmd/serve.go                  # Server bootstrap & dependency wiring
 │   ├── config/config.go              # Environment & DB config loader
-│   ├── domain/appointment.go         # Core appointment domain model
-│   ├── repo/appointment.go           # SQL queries & DB interaction layer
-│   ├── appointment/service.go        # Business logic & ports
+│   ├── domain/
+│   │   ├── appointment.go            # Core appointment domain model & read projections
+│   │   └── dashboard.go              # Dashboard KPI metrics & trend domain model
+│   ├── repo/
+│   │   ├── appointment.go            # SQL queries for appointments, stats & weekly counts
+│   │   └── dashboard.go              # SQL queries for dashboard KPI metrics & trends
+│   ├── appointment/                  # Appointment business logic & ports
+│   ├── dashboard/                    # Dashboard read-model service & ports
 │   ├── rest/
 │   │   ├── server.go                 # HTTP server & routing initialization
 │   │   ├── middlewares/              # CORS, Preflight, Logger, JWT middlewares
 │   │   └── handlers/
-│   │       ├── appointment/          # CRUD endpoints for appointments & stats
+│   │       ├── appointment/          # CRUD endpoints for appointments, stats & weekly
+│   │       ├── dashboard/            # GET /dashboard/metrics endpoint
 │   │       └── server_status/        # GET /server/status endpoint
 │   ├── migrations/                   # SQL migration files, including appointment status
 │   └── infra/db/                     # PostgreSQL connection & migration runner
@@ -40,7 +46,7 @@
     ├── Admin/                        # Admin portal SvelteKit application
     │   ├── src/
     │   │   ├── lib/
-    │   │   │   ├── api/              # Modular API client (client.ts, appointments.ts, status.ts, index.ts)
+    │   │   │   ├── api/              # Modular API client (client.ts, appointments.ts, dashboard.ts, status.ts, index.ts)
     │   │   │   ├── index.ts          # Barrel export for Admin components, mocks, and types
     │   │   │   ├── types/            # Pure TypeScript types & interfaces
     │   │   │   │   ├── appointment.ts # Appointment, Patient, Stats, ServerStatus, Pagination types
@@ -83,10 +89,22 @@
     │   │   │       ├── dashboard/    # Modular dashboard component suite
     │   │   │       │   ├── index.ts
     │   │   │       │   ├── Sidebar.svelte
-    │   │   │       │   ├── Header.svelte
-    │   │   │       │   ├── StatCards.svelte
-    │   │   │       │   ├── WeeklyChart.svelte
-    │   │   │       │   ├── StatusDonut.svelte
+    │   │   │       │   ├── header/   # Live greeting, date, pending badge & CTA
+    │   │   │       │   │   ├── index.ts
+    │   │   │       │   │   ├── Header.svelte
+    │   │   │       │   │   └── helpers.ts
+    │   │   │       │   ├── stat-cards/ # Live KPI cards with dynamic sparklines
+    │   │   │       │   │   ├── index.ts
+    │   │   │       │   │   ├── StatCards.svelte
+    │   │   │       │   │   └── helpers.ts
+    │   │   │       │   ├── weekly-chart/ # Live Mon–Sun appointments bar chart
+    │   │   │       │   │   ├── index.ts
+    │   │   │       │   │   ├── WeeklyChart.svelte
+    │   │   │       │   │   └── helpers.ts
+    │   │   │       │   ├── status-donut/ # Live dynamic SVG status donut
+    │   │   │       │   │   ├── index.ts
+    │   │   │       │   │   ├── StatusDonut.svelte
+    │   │   │       │   │   └── helpers.ts
     │   │   │       │   ├── UpcomingList.svelte
     │   │   │       │   └── DoctorsOnDuty.svelte
     │   │   │       ├── appointments/ # Modular appointments component suite
@@ -156,7 +174,9 @@
 |---|---|---|---|
 | `GET` | `/server/status` | `server_status.GetStatus` | Health check, returns `{connected: true, lastSyncSeconds: 0, timestamp: ...}` |
 | `GET` | `/appointments` | `appointment.GetAppointments` | List appointments (supports `?search=`, `?page=`, `?limit=`) |
-| `GET` | `/appointments/stats` | `appointment.GetAppointmentStats` | Returns `{totalToday, confirmed, pending, cancelled}` |
+| `GET` | `/appointments/stats` | `appointment.GetAppointmentStats` | Returns `{totalToday, confirmed, pending, checkedIn, cancelled, completed}` |
+| `GET` | `/appointments/weekly` | `appointment.GetWeeklyAppointments` | Returns Mon–Sun counts for current ISO week `{startDate, endDate, days}` |
+| `GET` | `/dashboard/metrics` | `dashboard.GetMetrics` | Returns KPI values, week-over-week comparisons, and 7-day trend series |
 | `POST` | `/appointments` | `appointment.CreateAppointment` | Create a new appointment booking |
 | `PATCH` | `/appointments/:id/status` | `appointment.UpdateStatus` | Update appointment status and return the appointment |
 

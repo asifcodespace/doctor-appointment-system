@@ -56,13 +56,17 @@ export function completeAppointmentStats(
 ): AppointmentStats {
 	const confirmed = appointments.filter((apt) => apt.status === 'Confirmed').length;
 	const pending = appointments.filter((apt) => apt.status === 'Pending').length;
+	const checkedIn = appointments.filter((apt) => apt.status === 'Checked in').length;
 	const cancelled = appointments.filter((apt) => apt.status === 'Cancelled').length;
+	const completed = appointments.filter((apt) => apt.status === 'Completed').length;
 
 	return {
 		totalToday: partial.totalToday ?? appointments.length,
 		doctorCount: partial.doctorCount ?? 1,
 		confirmed: partial.confirmed ?? confirmed,
 		pending: partial.pending ?? pending,
-		cancelled: partial.cancelled ?? cancelled
+		checkedIn: partial.checkedIn ?? checkedIn,
+		cancelled: partial.cancelled ?? cancelled,
+		completed: partial.completed ?? completed
 	};
 }

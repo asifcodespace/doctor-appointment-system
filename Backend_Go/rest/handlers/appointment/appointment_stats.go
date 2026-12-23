@@ -11,7 +11,9 @@ type statsResponse struct {
 	TotalToday int `json:"totalToday"`
 	Confirmed  int `json:"confirmed"`
 	Pending    int `json:"pending"`
+	CheckedIn  int `json:"checkedIn"`
 	Cancelled  int `json:"cancelled"`
+	Completed  int `json:"completed"`
 }
 
 func (h *Handler) GetAppointmentStats(w http.ResponseWriter, r *http.Request) {
@@ -25,6 +27,8 @@ func (h *Handler) GetAppointmentStats(w http.ResponseWriter, r *http.Request) {
 		TotalToday: stats.TotalToday,
 		Confirmed:  stats.Confirmed,
 		Pending:    stats.Pending,
+		CheckedIn:  stats.CheckedIn,
 		Cancelled:  stats.Cancelled,
+		Completed:  stats.Completed,
 	})
 }

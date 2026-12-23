@@ -2,8 +2,10 @@ export { ApiError } from './client';
 export {
 	fetchAppointments,
 	fetchAppointmentStats,
+	fetchWeeklyAppointments,
 	updateAppointmentStatus
 } from './appointments';
+export { fetchDashboardMetrics } from './dashboard';
 export { fetchServerStatus } from './status';
 export type {
 	AppointmentStatus,

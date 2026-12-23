@@ -1,11 +1,21 @@
 <script lang="ts">
 	import type { StatCardData } from '#lib/types/dashboard';
 
-	let { metrics = [] }: { metrics: StatCardData[] } = $props();
+	let {
+		metrics = [],
+		isLoading = false
+	}: {
+		metrics: StatCardData[];
+		isLoading?: boolean;
+	} = $props();
 </script>
 
-<section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4.5">
-	{#each metrics as card}
+<section
+	class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4.5 transition-opacity duration-200 {isLoading
+		? 'opacity-70'
+		: 'opacity-100'}"
+>
+	{#each metrics as card (card.label)}
 		<div
 			class="bg-brand-card border border-brand-border rounded-6 p-5.5 flex flex-col gap-1"
 		>
@@ -37,4 +47,3 @@
 		</div>
 	{/each}
 </section>
-

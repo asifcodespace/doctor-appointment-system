@@ -16,5 +16,20 @@ type AppointmentStats struct {
 	TotalToday int `db:"total_today"`
 	Confirmed  int `db:"confirmed"`
 	Pending    int `db:"pending"`
+	CheckedIn  int `db:"checked_in"`
 	Cancelled  int `db:"cancelled"`
+	Completed  int `db:"completed"`
+}
+
+type WeeklyAppointmentDay struct {
+	Day     string `db:"day"`
+	Date    string `db:"day_date"`
+	Count   int    `db:"count"`
+	IsToday bool   `db:"is_today"`
+}
+
+type WeeklyAppointmentsSummary struct {
+	StartDate string
+	EndDate   string
+	Days      []WeeklyAppointmentDay
 }

@@ -28,6 +28,10 @@ func (svc *service) Stats() (domain.AppointmentStats, error) {
 	return svc.appointmentRepo.Stats()
 }
 
+func (svc *service) WeeklySummary() (domain.WeeklyAppointmentsSummary, error) {
+	return svc.appointmentRepo.WeeklySummary()
+}
+
 func (svc *service) TotalCount(search string, status string) (int64, error) {
 	return svc.appointmentRepo.TotalCount(search, status)
 }
