@@ -45,7 +45,7 @@
 │   │   └── handlers/
 │   │       ├── appointment/          # CRUD endpoints for appointments, stats & weekly
 │   │       ├── dashboard/            # GET /dashboard/metrics endpoint
-│   │       ├── doctor/               # GET /doctors/on-duty endpoint
+│   │       ├── doctor/               # GET /doctors, GET /doctors/stats & GET /doctors/on-duty endpoints
 │   │       ├── patient/              # CRUD & status endpoints for patients, stats & full records
 │   │       └── server_status/        # GET /server/status endpoint
 │   ├── migrations/                   # SQL migration files (appointments, doctors, patients & links)
@@ -80,6 +80,7 @@
     │   │   │   ├── utils/
     │   │   │   │   ├── appointment.ts # Appointment defaults & stats completion helpers
     │   │   │   │   ├── date.ts        # Shared upcoming day strip builder
+    │   │   │   │   ├── doctor.ts      # Doctor API-to-profile mapper & initials helper
     │   │   │   │   ├── patient.ts     # Patient record factory helper
     │   │   │   │   ├── status.ts      # Shared status badge & color maps
     │   │   │   │   ├── string.ts      # Shared string helpers (initialsFromName)
@@ -191,6 +192,8 @@
 | `GET` | `/appointments/stats` | `appointment.GetAppointmentStats` | Returns `{totalToday, confirmed, pending, checkedIn, cancelled, completed}` |
 | `GET` | `/appointments/weekly` | `appointment.GetWeeklyAppointments` | Returns Mon–Sun counts for current ISO week `{startDate, endDate, days}` |
 | `GET` | `/dashboard/metrics` | `dashboard.GetMetrics` | Returns KPI values, week-over-week comparisons, and 7-day trend series |
+| `GET` | `/doctors` | `doctor.List` | Returns doctors directory with live today's appointment counts |
+| `GET` | `/doctors/stats` | `doctor.Stats` | Returns `{totalDoctors, specialtiesCount, onDutyToday, appointmentsToday, onLeave}` |
 | `GET` | `/doctors/on-duty` | `doctor.ListOnDuty` | Returns on-duty doctors with live daily capacity & booked counts |
 | `GET` | `/patients` | `patient.GetPatients` | List patients (supports `?search=`, `?status=`, `?page=`, `?limit=`) |
 | `GET` | `/patients/stats` | `patient.GetPatientStats` | Returns `{totalPatients, newThisMonth, newSinceDateText, followUpsDue, inactiveCount}` |

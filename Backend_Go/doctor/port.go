@@ -10,5 +10,7 @@ type Service interface {
 }
 
 type DoctorRepo interface {
+	List() ([]domain.DoctorSummary, error)
 	ListOnDuty() ([]domain.DoctorOnDuty, error)
+	Stats() (domain.DoctorStats, error)
 }

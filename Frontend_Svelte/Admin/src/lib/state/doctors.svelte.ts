@@ -1,14 +1,25 @@
-import { MOCK_DOCTORS, MOCK_DOCTOR_STATS } from '#lib/mocks/doctors';
+import { fetchDoctors, fetchDoctorStats, fetchServerStatus } from '#lib/api';
 import type {
 	DoctorDirectoryStats,
 	DoctorProfile,
 	DoctorSpecialtyFilter
 } from '#lib/types/doctor';
-import { initialsFromName } from '#lib/utils/string';
+import { doctorInitials, mapDoctorItemToProfile } from '#lib/utils/doctor';
+import type { ServerStatusController } from './serverStatus.svelte';
 
-export function createDoctorsState() {
-	let doctors = $state<DoctorProfile[]>(MOCK_DOCTORS);
-	let stats = $state<DoctorDirectoryStats>(MOCK_DOCTOR_STATS);
+const EMPTY_DOCTOR_STATS: DoctorDirectoryStats = {
+	totalDoctors: 0,
+	specialtiesCount: 0,
+	onDutyToday: 0,
+	appointmentsToday: 0,
+	onLeave: 0
+};
+
+export function createDoctorsState(serverStatus: ServerStatusController) {
+	let doctors = $state<DoctorProfile[]>([]);
+	let stats = $state<DoctorDirectoryStats>({ ...EMPTY_DOCTOR_STATS });
+	let isLoading = $state(false);
+	let apiError = $state<string | null>(null);
 	let searchQuery = $state('');
 	let selectedSpecialty = $state<DoctorSpecialtyFilter>('All');
 	let formModalOpen = $state(false);
@@ -26,6 +37,26 @@ export function createDoctorsState() {
 			return matchesSpecialty && matchesQuery;
 		});
 	});
+
+	async function loadData() {
+		isLoading = true;
+		try {
+			const [doctorItems, doctorStats, srv] = await Promise.all([
+				fetchDoctors(),
+				fetchDoctorStats(),
+				fetchServerStatus()
+			]);
+			doctors = doctorItems.map(mapDoctorItemToProfile);
+			stats = doctorStats;
+			serverStatus.markConnected(srv);
+			apiError = null;
+		} catch (err) {
+			serverStatus.markDisconnected();
+			apiError = err instanceof Error ? err.message : 'Failed to reach the server.';
+		} finally {
+			isLoading = false;
+		}
+	}
 
 	function openAddModal() {
 		editingDoctor = null;
@@ -46,14 +77,14 @@ export function createDoctorsState() {
 		if (payload.id) {
 			doctors = doctors.map((d) =>
 				d.id === payload.id
-					? { ...d, ...payload, initials: initialsFromName(payload.name) }
+					? { ...d, ...payload, initials: doctorInitials(payload.name) }
 					: d
 			);
 		} else {
 			const newDoc: DoctorProfile = {
 				...payload,
 				id: `doc-${Date.now()}`,
-				initials: initialsFromName(payload.name)
+				initials: doctorInitials(payload.name)
 			};
 			doctors = [newDoc, ...doctors];
 			stats = { ...stats, totalDoctors: stats.totalDoctors + 1 };
@@ -70,6 +101,12 @@ export function createDoctorsState() {
 		},
 		get stats() {
 			return stats;
+		},
+		get isLoading() {
+			return isLoading;
+		},
+		get apiError() {
+			return apiError;
 		},
 		get searchQuery() {
 			return searchQuery;
@@ -89,6 +126,7 @@ export function createDoctorsState() {
 		get editingDoctor() {
 			return editingDoctor;
 		},
+		loadData,
 		openAddModal,
 		openEditModal,
 		closeFormModal,

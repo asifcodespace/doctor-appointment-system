@@ -7,6 +7,18 @@ import (
 
 func (h *Handler) RegisterRoutes(mux *http.ServeMux, manager *middleware.Manager) {
 	mux.Handle(
+		"GET /doctors",
+		manager.With(
+			http.HandlerFunc(h.List),
+		),
+	)
+	mux.Handle(
+		"GET /doctors/stats",
+		manager.With(
+			http.HandlerFunc(h.Stats),
+		),
+	)
+	mux.Handle(
 		"GET /doctors/on-duty",
 		manager.With(
 			http.HandlerFunc(h.ListOnDuty),

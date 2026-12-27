@@ -1,14 +1,25 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import {
 		DoctorCard,
 		DoctorFormModal,
 		DoctorsHeader,
 		DoctorsStats
 	} from '#lib/components/doctors/directory';
+	import { ServerErrorBanner } from '#lib/components/ui';
 	import { DOCTOR_SPECIALTY_TABS } from '#lib/mocks/doctors';
+	import { useServerStatus } from '#lib/state';
 	import { createDoctorsState } from '#lib/state/doctors.svelte';
+	import { startPeriodicSync } from '#lib/utils/sync.svelte';
 
-	const state = createDoctorsState();
+	const state = createDoctorsState(useServerStatus());
+
+	onMount(() =>
+		startPeriodicSync({
+			sync: state.loadData,
+			isBusy: () => state.isLoading
+		})
+	);
 </script>
 
 <svelte:head>
@@ -17,6 +28,10 @@
 
 <main class="box-border flex min-w-0 flex-1 flex-col gap-5.5 px-10 py-8">
 	<DoctorsHeader bind:searchQuery={state.searchQuery} onAddDoctor={state.openAddModal} />
+
+	{#if state.apiError}
+		<ServerErrorBanner message={state.apiError} />
+	{/if}
 
 	<DoctorsStats stats={state.stats} />
 
@@ -35,7 +50,13 @@
 		{/each}
 	</div>
 
-	{#if state.filteredDoctors.length === 0}
+	{#if state.isLoading && state.doctors.length === 0}
+		<div
+			class="flex flex-col items-center justify-center rounded-3xl border border-brand-border bg-brand-card py-14 text-center"
+		>
+			<p class="text-sm font-medium text-text-secondary">Loading doctors...</p>
+		</div>
+	{:else if state.filteredDoctors.length === 0}
 		<div
 			class="flex flex-col items-center justify-center rounded-3xl border border-brand-border bg-brand-card py-14 text-center"
 		>

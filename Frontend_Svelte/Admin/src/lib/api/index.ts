@@ -7,7 +7,12 @@ export {
 	updateAppointmentStatus
 } from './appointments';
 export { fetchDashboardMetrics } from './dashboard';
-export { fetchDoctorsOnDuty } from './doctors';
+export {
+	fetchDoctors,
+	fetchDoctorsOnDuty,
+	fetchDoctorStats,
+	type DoctorListItem
+} from './doctors';
 export {
 	createPatient,
 	fetchPatientById,
