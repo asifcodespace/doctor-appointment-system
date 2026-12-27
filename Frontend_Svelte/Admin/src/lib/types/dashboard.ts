@@ -47,6 +47,7 @@ export interface StatusSegment {
 }
 
 export interface UpcomingAppointmentItem {
+	id?: string;
 	time: string;
 	patientName: string;
 	doctorName: string;
@@ -55,8 +56,11 @@ export interface UpcomingAppointmentItem {
 }
 
 export interface DoctorOnDuty {
+	id?: string;
 	name: string;
 	specialty: string;
+	dailyCapacity?: number;
+	bookedCount?: number;
 	bookedPercentage: number;
 	barColor: string;
 }

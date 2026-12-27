@@ -4,6 +4,7 @@ import (
 	"doctors-app/config"
 	"doctors-app/rest/handlers/appointment"
 	"doctors-app/rest/handlers/dashboard"
+	"doctors-app/rest/handlers/doctor"
 	"doctors-app/rest/handlers/server_status"
 	middleware "doctors-app/rest/middlewares"
 	"fmt"
@@ -16,6 +17,7 @@ type Server struct {
 	cnf                *config.Config
 	appointmentHandler *appointment.Handler
 	dashboardHandler   *dashboard.Handler
+	doctorHandler      *doctor.Handler
 	serverstatusHndler *server_status.Handler
 }
 
@@ -23,12 +25,14 @@ func NewServer(
 	cnf *config.Config,
 	appointmentHandler *appointment.Handler,
 	dashboardHandler *dashboard.Handler,
+	doctorHandler *doctor.Handler,
 	serverstatusHndler *server_status.Handler,
 ) *Server {
 	return &Server{
 		cnf:                cnf,
 		appointmentHandler: appointmentHandler,
 		dashboardHandler:   dashboardHandler,
+		doctorHandler:      doctorHandler,
 		serverstatusHndler: serverstatusHndler,
 	}
 }
@@ -46,6 +50,7 @@ func (server *Server) Start() {
 
 	server.appointmentHandler.RegisterRoutes(mux, manager)
 	server.dashboardHandler.RegisterRoutes(mux, manager)
+	server.doctorHandler.RegisterRoutes(mux, manager)
 	server.serverstatusHndler.RegisterRoutes(mux, manager)
 
 	addr := ":" + strconv.Itoa(server.cnf.HttpPort)

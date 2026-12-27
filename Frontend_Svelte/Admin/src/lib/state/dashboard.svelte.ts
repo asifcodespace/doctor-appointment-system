@@ -1,18 +1,18 @@
 import {
 	completeAppointmentStats,
-	DEFAULT_DOCTOR,
 	fetchAppointments,
 	fetchAppointmentStats,
 	fetchDashboardMetrics,
+	fetchDoctorsOnDuty,
 	fetchServerStatus,
 	fetchWeeklyAppointments
 } from '#lib/api';
 import { buildLiveGreeting } from '#lib/components/dashboard/header';
 import { buildStatCards } from '#lib/components/dashboard/stat-cards';
 import { buildStatusSegments } from '#lib/components/dashboard/status-donut';
+import { toUpcomingItems } from '#lib/components/dashboard/upcoming-list';
 import { INITIAL_DASHBOARD_DATA } from '#lib/mocks/dashboard';
 import type { DashboardData } from '#lib/types/dashboard';
-import { getAppointmentStatusStyle } from '#lib/utils/status';
 import type { ServerStatusController } from './serverStatus.svelte';
 
 export class DashboardController {
@@ -32,13 +32,15 @@ export class DashboardController {
 	loadLiveStatus = async () => {
 		this.isRefreshing = true;
 		try {
-			const [srv, st, metricsResult, weeklyResult, apptsResult] = await Promise.allSettled([
-				fetchServerStatus(),
-				fetchAppointmentStats(),
-				fetchDashboardMetrics(),
-				fetchWeeklyAppointments(),
-				fetchAppointments({ page: 1, limit: 10 })
-			]);
+			const [srv, st, metricsResult, weeklyResult, doctorsResult, apptsResult] =
+				await Promise.allSettled([
+					fetchServerStatus(),
+					fetchAppointmentStats(),
+					fetchDashboardMetrics(),
+					fetchWeeklyAppointments(),
+					fetchDoctorsOnDuty(),
+					fetchAppointments({ page: 1, limit: 10 })
+				]);
 
 			if (srv.status === 'fulfilled') {
 				this.serverStatus.markConnected(srv.value);
@@ -84,28 +86,12 @@ export class DashboardController {
 				};
 			}
 
+			if (doctorsResult.status === 'fulfilled') {
+				this.data.doctorsOnDuty = doctorsResult.value;
+			}
+
 			if (apptsResult.status === 'fulfilled') {
-				this.data.upcomingAppointments = liveAppointments.slice(0, 4).map((apt) => {
-					const timeMatch = apt.dateTime.match(/\d{2}:\d{2}/);
-					const time = timeMatch ? timeMatch[0] : apt.dateTime;
-
-					return {
-						time,
-						patientName: apt.patient.name,
-						doctorName: apt.doctor?.trim() || DEFAULT_DOCTOR,
-						status: apt.status,
-						statusColor: getAppointmentStatusStyle(apt.status).color
-					};
-				});
-
-				this.data.doctorsOnDuty = [
-					{
-						name: DEFAULT_DOCTOR,
-						specialty: 'General Practitioner',
-						bookedPercentage: Math.min(100, liveAppointments.length * 10),
-						barColor: '#2DD4BF'
-					}
-				];
+				this.data.upcomingAppointments = toUpcomingItems(liveAppointments, 4);
 			}
 		} catch {
 			this.serverStatus.markDisconnected();

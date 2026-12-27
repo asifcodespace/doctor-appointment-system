@@ -50,8 +50,10 @@
 	<section class="grid grid-cols-1 gap-4.5 lg:grid-cols-[1.5fr_1fr]">
 		<UpcomingList
 			appointments={ctrl.data.upcomingAppointments}
+			isLoading={ctrl.isRefreshing}
 			onViewAll={() => goto('/appointments')}
+			onSelectAppointment={(id) => goto(`/appointments?selected=${encodeURIComponent(id)}`)}
 		/>
-		<DoctorsOnDuty doctors={ctrl.data.doctorsOnDuty} />
+		<DoctorsOnDuty doctors={ctrl.data.doctorsOnDuty} isLoading={ctrl.isRefreshing} />
 	</section>
 </main>

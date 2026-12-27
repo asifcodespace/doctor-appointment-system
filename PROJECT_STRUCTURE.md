@@ -27,18 +27,22 @@
 │   ├── config/config.go              # Environment & DB config loader
 │   ├── domain/
 │   │   ├── appointment.go            # Core appointment domain model & read projections
-│   │   └── dashboard.go              # Dashboard KPI metrics & trend domain model
+│   │   ├── dashboard.go              # Dashboard KPI metrics & trend domain model
+│   │   └── doctor.go                 # Doctor on-duty & capacity domain model
 │   ├── repo/
 │   │   ├── appointment.go            # SQL queries for appointments, stats & weekly counts
-│   │   └── dashboard.go              # SQL queries for dashboard KPI metrics & trends
+│   │   ├── dashboard.go              # SQL queries for dashboard KPI metrics & trends
+│   │   └── doctor.go                 # SQL queries for doctors on duty & daily capacity
 │   ├── appointment/                  # Appointment business logic & ports
 │   ├── dashboard/                    # Dashboard read-model service & ports
+│   ├── doctor/                       # Doctor business logic & ports
 │   ├── rest/
 │   │   ├── server.go                 # HTTP server & routing initialization
 │   │   ├── middlewares/              # CORS, Preflight, Logger, JWT middlewares
 │   │   └── handlers/
 │   │       ├── appointment/          # CRUD endpoints for appointments, stats & weekly
 │   │       ├── dashboard/            # GET /dashboard/metrics endpoint
+│   │       ├── doctor/               # GET /doctors/on-duty endpoint
 │   │       └── server_status/        # GET /server/status endpoint
 │   ├── migrations/                   # SQL migration files, including appointment status
 │   └── infra/db/                     # PostgreSQL connection & migration runner
@@ -46,7 +50,7 @@
     ├── Admin/                        # Admin portal SvelteKit application
     │   ├── src/
     │   │   ├── lib/
-    │   │   │   ├── api/              # Modular API client (client.ts, appointments.ts, dashboard.ts, status.ts, index.ts)
+    │   │   │   ├── api/              # Modular API client (client.ts, appointments.ts, dashboard.ts, doctors.ts, status.ts, index.ts)
     │   │   │   ├── index.ts          # Barrel export for Admin components, mocks, and types
     │   │   │   ├── types/            # Pure TypeScript types & interfaces
     │   │   │   │   ├── appointment.ts # Appointment, Patient, Stats, ServerStatus, Pagination types
@@ -105,8 +109,14 @@
     │   │   │       │   │   ├── index.ts
     │   │   │       │   │   ├── StatusDonut.svelte
     │   │   │       │   │   └── helpers.ts
-    │   │   │       │   ├── UpcomingList.svelte
-    │   │   │       │   └── DoctorsOnDuty.svelte
+    │   │   │       │   ├── upcoming-list/ # Live upcoming appointments list with empty state & deep-link
+    │   │   │       │   │   ├── index.ts
+    │   │   │       │   │   ├── UpcomingList.svelte
+    │   │   │       │   │   └── helpers.ts
+    │   │   │       │   └── doctors-on-duty/ # Live doctors on duty capacity bars
+    │   │   │       │       ├── index.ts
+    │   │   │       │       ├── DoctorsOnDuty.svelte
+    │   │   │       │       └── helpers.ts
     │   │   │       ├── appointments/ # Modular appointments component suite
     │   │   │       │   ├── index.ts
     │   │   │       │   ├── AppointmentsHeader.svelte
@@ -177,6 +187,7 @@
 | `GET` | `/appointments/stats` | `appointment.GetAppointmentStats` | Returns `{totalToday, confirmed, pending, checkedIn, cancelled, completed}` |
 | `GET` | `/appointments/weekly` | `appointment.GetWeeklyAppointments` | Returns Mon–Sun counts for current ISO week `{startDate, endDate, days}` |
 | `GET` | `/dashboard/metrics` | `dashboard.GetMetrics` | Returns KPI values, week-over-week comparisons, and 7-day trend series |
+| `GET` | `/doctors/on-duty` | `doctor.ListOnDuty` | Returns on-duty doctors with live daily capacity & booked counts |
 | `POST` | `/appointments` | `appointment.CreateAppointment` | Create a new appointment booking |
 | `PATCH` | `/appointments/:id/status` | `appointment.UpdateStatus` | Update appointment status and return the appointment |
 

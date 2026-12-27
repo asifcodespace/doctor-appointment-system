@@ -6,6 +6,7 @@ export {
 	updateAppointmentStatus
 } from './appointments';
 export { fetchDashboardMetrics } from './dashboard';
+export { fetchDoctorsOnDuty } from './doctors';
 export { fetchServerStatus } from './status';
 export type {
 	AppointmentStatus,

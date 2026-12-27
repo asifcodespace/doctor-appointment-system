@@ -22,9 +22,21 @@
 		ctrl.activeFilter = requestedStatus as AppointmentFilter;
 	}
 
+	const requestedSelectedId = page.url.searchParams.get('selected');
+	let hasOpenedSelected = false;
+
 	onMount(() =>
 		startPeriodicSync({
-			sync: () => ctrl.loadData(),
+			sync: async () => {
+				await ctrl.loadData();
+				if (requestedSelectedId && !hasOpenedSelected) {
+					const match = ctrl.appointments.find((apt) => apt.id === requestedSelectedId);
+					if (match) {
+						ctrl.selectedAppointment = match;
+						hasOpenedSelected = true;
+					}
+				}
+			},
 			isBusy: () => ctrl.isRefreshing
 		})
 	);
