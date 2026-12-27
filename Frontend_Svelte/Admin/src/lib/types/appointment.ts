@@ -10,6 +10,7 @@ export interface Patient {
 
 export interface Appointment {
 	id: string;
+	patientId?: string;
 	patient: Patient;
 	doctor: string;
 	/** Human-readable date+time string, e.g. "Today · 09:30" */

@@ -10,11 +10,13 @@
 		patients,
 		selectedPatientId,
 		activeTab = $bindable('All'),
+		onTabChange,
 		onSelectPatient
 	}: {
 		patients: PatientRecord[];
 		selectedPatientId: string;
 		activeTab: PatientFilterTab;
+		onTabChange?: (tab: PatientFilterTab) => void;
 		onSelectPatient: (patient: PatientRecord) => void;
 	} = $props();
 </script>
@@ -28,7 +30,10 @@
 		<FilterTabs
 			tabs={PATIENT_FILTER_TABS}
 			{activeTab}
-			onChange={(tab) => (activeTab = tab)}
+			onChange={(tab) => {
+				activeTab = tab;
+				onTabChange?.(tab);
+			}}
 		/>
 	</div>
 
@@ -61,7 +66,11 @@
 									{patient.name}
 								</div>
 								<div class="text-xs text-text-secondary">
-									{patient.id} · {patient.age} · {patient.gender === 'Female' ? 'F' : 'M'}
+									{patient.id} · {patient.age} · {patient.gender === 'Female'
+										? 'F'
+										: patient.gender === 'Male'
+											? 'M'
+											: 'O'}
 								</div>
 							</div>
 						</div>

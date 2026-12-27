@@ -117,6 +117,24 @@ export async function fetchWeeklyAppointments(): Promise<WeeklyAppointmentsRespo
 	return handleResponse<WeeklyAppointmentsResponse>(res);
 }
 
+export async function createAppointment(payload: {
+	patientId?: string;
+	name: string;
+	phone: string;
+	reason?: string;
+	message?: string;
+	status?: AppointmentStatus;
+}): Promise<unknown> {
+	const res = await fetch(`${BASE_URL}/appointments`, {
+		method: 'POST',
+		headers: { 'Content-Type': 'application/json' },
+		credentials: 'include',
+		body: JSON.stringify(payload)
+	});
+
+	return handleResponse<unknown>(res);
+}
+
 /**
  * Update the status of a single appointment (e.g. Confirm / Cancel).
  *

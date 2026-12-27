@@ -28,14 +28,17 @@
 │   ├── domain/
 │   │   ├── appointment.go            # Core appointment domain model & read projections
 │   │   ├── dashboard.go              # Dashboard KPI metrics & trend domain model
-│   │   └── doctor.go                 # Doctor on-duty & capacity domain model
+│   │   ├── doctor.go                 # Doctor on-duty & capacity domain model
+│   │   └── patient.go                # Patient aggregate, visits, prescriptions, stats & invariants
 │   ├── repo/
 │   │   ├── appointment.go            # SQL queries for appointments, stats & weekly counts
 │   │   ├── dashboard.go              # SQL queries for dashboard KPI metrics & trends
-│   │   └── doctor.go                 # SQL queries for doctors on duty & daily capacity
+│   │   ├── doctor.go                 # SQL queries for doctors on duty & daily capacity
+│   │   └── patient.go                # SQL queries for patients, visit history, prescriptions & stats
 │   ├── appointment/                  # Appointment business logic & ports
 │   ├── dashboard/                    # Dashboard read-model service & ports
 │   ├── doctor/                       # Doctor business logic & ports
+│   ├── patient/                      # Patient service (port, service, create/list/stats/get/update/status/find-or-create)
 │   ├── rest/
 │   │   ├── server.go                 # HTTP server & routing initialization
 │   │   ├── middlewares/              # CORS, Preflight, Logger, JWT middlewares
@@ -43,14 +46,15 @@
 │   │       ├── appointment/          # CRUD endpoints for appointments, stats & weekly
 │   │       ├── dashboard/            # GET /dashboard/metrics endpoint
 │   │       ├── doctor/               # GET /doctors/on-duty endpoint
+│   │       ├── patient/              # CRUD & status endpoints for patients, stats & full records
 │   │       └── server_status/        # GET /server/status endpoint
-│   ├── migrations/                   # SQL migration files, including appointment status
-│   └── infra/db/                     # PostgreSQL connection & migration runner
+│   ├── migrations/                   # SQL migration files (appointments, doctors, patients & links)
+│   └── infra/db/                     # PostgreSQL connection, migration runner & starter seeding
 └── Frontend_Svelte/
     ├── Admin/                        # Admin portal SvelteKit application
     │   ├── src/
     │   │   ├── lib/
-    │   │   │   ├── api/              # Modular API client (client.ts, appointments.ts, dashboard.ts, doctors.ts, status.ts, index.ts)
+    │   │   │   ├── api/              # Modular API client (client.ts, appointments.ts, dashboard.ts, doctors.ts, patients.ts, status.ts, index.ts)
     │   │   │   ├── index.ts          # Barrel export for Admin components, mocks, and types
     │   │   │   ├── types/            # Pure TypeScript types & interfaces
     │   │   │   │   ├── appointment.ts # Appointment, Patient, Stats, ServerStatus, Pagination types
@@ -188,15 +192,23 @@
 | `GET` | `/appointments/weekly` | `appointment.GetWeeklyAppointments` | Returns Mon–Sun counts for current ISO week `{startDate, endDate, days}` |
 | `GET` | `/dashboard/metrics` | `dashboard.GetMetrics` | Returns KPI values, week-over-week comparisons, and 7-day trend series |
 | `GET` | `/doctors/on-duty` | `doctor.ListOnDuty` | Returns on-duty doctors with live daily capacity & booked counts |
-| `POST` | `/appointments` | `appointment.CreateAppointment` | Create a new appointment booking |
+| `GET` | `/patients` | `patient.GetPatients` | List patients (supports `?search=`, `?status=`, `?page=`, `?limit=`) |
+| `GET` | `/patients/stats` | `patient.GetPatientStats` | Returns `{totalPatients, newThisMonth, newSinceDateText, followUpsDue, inactiveCount}` |
+| `GET` | `/patients/:id` | `patient.GetPatient` | Returns full patient record with visit history & prescriptions (accepts `PT-3100` or `3100`) |
+| `POST` | `/patients` | `patient.CreatePatient` | Create a new patient record |
+| `PUT` | `/patients/:id` | `patient.UpdatePatient` | Update patient details and return updated record |
+| `PATCH` | `/patients/:id/status` | `patient.UpdateStatus` | Update patient status (`Active`, `Follow-up`, `New`, `Inactive`) |
+| `POST` | `/appointments` | `appointment.CreateAppointment` | Create appointment booking (supports optional `patientId` & `status`; auto-links/creates patient by `phone` when `patientId` is omitted) |
 | `PATCH` | `/appointments/:id/status` | `appointment.UpdateStatus` | Update appointment status and return the appointment |
 
 ---
 
 ## 4. Database Schema (PostgreSQL)
 
-Table: `appointments` (defined in `Backend_Go/migrations/000002-create-appointments.up.sql`)
+Table: `appointments` (defined in `Backend_Go/migrations/000002-create-appointments.up.sql`, extended in `000003`, `000005`, `000007`)
 - `id`: `BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY`
+- `doctor_id`: `BIGINT REFERENCES doctors(id) ON DELETE SET NULL`
+- `patient_id`: `BIGINT REFERENCES patients(id) ON DELETE SET NULL`
 - `name`: `VARCHAR(255) NOT NULL`
 - `phone`: `VARCHAR(50) NOT NULL`
 - `reason`: `VARCHAR(255)`
@@ -204,6 +216,29 @@ Table: `appointments` (defined in `Backend_Go/migrations/000002-create-appointme
 - `status`: `VARCHAR(50) NOT NULL DEFAULT 'Pending'`
 - `created_at`: `TIMESTAMP DEFAULT CURRENT_TIMESTAMP`
 - `updated_at`: `TIMESTAMP DEFAULT CURRENT_TIMESTAMP`
+
+Table: `patients` (defined in `Backend_Go/migrations/000006-create-patients.up.sql`)
+- `id`: `BIGINT GENERATED ALWAYS AS IDENTITY (START WITH 3100) PRIMARY KEY`
+- `name`: `VARCHAR(255) NOT NULL`
+- `age`: `INT NOT NULL DEFAULT 0`
+- `gender`: `VARCHAR(20) NOT NULL DEFAULT 'Female'`
+- `blood_group`: `VARCHAR(20) NOT NULL DEFAULT 'Not known'`
+- `phone`: `VARCHAR(50) NOT NULL DEFAULT ''`
+- `email`: `VARCHAR(255) NOT NULL DEFAULT ''`
+- `address`: `TEXT NOT NULL DEFAULT ''`
+- `status`: `VARCHAR(50) NOT NULL DEFAULT 'New'`
+- `allergies_and_conditions`: `TEXT[] NOT NULL DEFAULT '{}'`
+- `doctor_notes`: `TEXT NOT NULL DEFAULT ''`
+- `created_at`: `TIMESTAMP DEFAULT CURRENT_TIMESTAMP`
+- `updated_at`: `TIMESTAMP DEFAULT CURRENT_TIMESTAMP`
+
+Table: `patient_prescriptions` (defined in `Backend_Go/migrations/000006-create-patients.up.sql`)
+- `id`: `BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY`
+- `patient_id`: `BIGINT NOT NULL REFERENCES patients(id) ON DELETE CASCADE`
+- `name`: `VARCHAR(255) NOT NULL`
+- `dosage`: `VARCHAR(255) NOT NULL DEFAULT ''`
+- `prescribed_date`: `DATE NOT NULL DEFAULT CURRENT_DATE`
+- `created_at`: `TIMESTAMP DEFAULT CURRENT_TIMESTAMP`
 
 ---
 

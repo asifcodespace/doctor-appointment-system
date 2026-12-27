@@ -11,7 +11,7 @@ export interface VisitHistoryItem {
 	date: string;
 	title: string;
 	doctor: string;
-	status: 'Completed' | 'Pending' | 'Cancelled';
+	status: 'Completed' | 'Confirmed' | 'Checked in' | 'Pending' | 'Cancelled';
 }
 
 export interface PrescriptionItem {

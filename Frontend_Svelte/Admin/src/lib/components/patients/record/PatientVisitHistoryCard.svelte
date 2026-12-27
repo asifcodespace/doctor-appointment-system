@@ -8,6 +8,14 @@
 		visits: VisitHistoryItem[];
 		totalVisits: number;
 	} = $props();
+
+	const STATUS_BADGE_CLASSES: Record<VisitHistoryItem['status'], string> = {
+		Completed: 'bg-status-green/15 text-status-green',
+		Confirmed: 'bg-status-green/15 text-status-green',
+		'Checked in': 'bg-status-blue/15 text-status-blue',
+		Pending: 'bg-status-amber/15 text-status-amber',
+		Cancelled: 'bg-status-red/15 text-status-red'
+	};
 </script>
 
 <section
@@ -21,7 +29,7 @@
 	</div>
 
 	<div class="divide-y divide-brand-border-subtle">
-		{#each visits as visit (visit.date + visit.title)}
+		{#each visits as visit, i (visit.date + visit.title + i)}
 			<div class="flex items-center gap-4 py-3.5">
 				<span class="h-2.5 w-2.5 shrink-0 rounded-full bg-brand-teal"></span>
 				<span class="w-27.5 shrink-0 text-13px text-text-secondary">
@@ -36,10 +44,15 @@
 					</div>
 				</div>
 				<span
-					class="rounded-full bg-status-green/15 px-3 py-1.25 text-xs font-semibold text-status-green"
+					class="rounded-full px-3 py-1.25 text-xs font-semibold {STATUS_BADGE_CLASSES[visit.status] ??
+						'bg-status-green/15 text-status-green'}"
 				>
 					{visit.status}
 				</span>
+			</div>
+		{:else}
+			<div class="py-6 text-center text-sm text-text-secondary">
+				No visits recorded yet.
 			</div>
 		{/each}
 	</div>

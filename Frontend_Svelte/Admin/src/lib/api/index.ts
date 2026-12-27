@@ -1,5 +1,6 @@
 export { ApiError } from './client';
 export {
+	createAppointment,
 	fetchAppointments,
 	fetchAppointmentStats,
 	fetchWeeklyAppointments,
@@ -7,6 +8,16 @@ export {
 } from './appointments';
 export { fetchDashboardMetrics } from './dashboard';
 export { fetchDoctorsOnDuty } from './doctors';
+export {
+	createPatient,
+	fetchPatientById,
+	fetchPatients,
+	fetchPatientStats,
+	updatePatient,
+	updatePatientStatus,
+	type PaginatedPatientsResult,
+	type PatientPayload
+} from './patients';
 export { fetchServerStatus } from './status';
 export type {
 	AppointmentStatus,

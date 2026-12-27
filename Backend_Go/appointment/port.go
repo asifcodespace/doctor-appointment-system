@@ -9,6 +9,10 @@ type Service interface {
 	appointmentHandler.Service
 }
 
+type PatientLinker interface {
+	FindOrCreateByPhone(name, phone string) (*domain.Patient, error)
+}
+
 type AppointmentRepo interface {
 	Create(appointment domain.Appointment) (*domain.Appointment, error)
 	List(search string, status string, page, limit int64) ([]domain.Appointment, error)

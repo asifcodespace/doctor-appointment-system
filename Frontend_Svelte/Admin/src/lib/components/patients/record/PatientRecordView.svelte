@@ -32,30 +32,9 @@
 		patient.doctorNotes || patient.notes || 'No doctor notes recorded yet.'
 	);
 
-	let visits = $derived(
-		patient.visitHistory && patient.visitHistory.length > 0
-			? patient.visitHistory
-			: [
-					{
-						date: patient.lastVisit,
-						title: 'General consultation',
-						doctor: 'Dr Nafis Tarafder',
-						status: 'Completed' as const
-					}
-				]
-	);
+	let visits = $derived(patient.visitHistory ?? []);
 
-	let prescriptionsList = $derived(
-		patient.prescriptions && patient.prescriptions.length > 0
-			? patient.prescriptions
-			: [
-					{
-						name: 'No active prescription',
-						dosage: 'None',
-						date: patient.lastVisit
-					}
-				]
-	);
+	let prescriptionsList = $derived(patient.prescriptions ?? []);
 </script>
 
 <main class="box-border flex min-w-0 flex-1 flex-col gap-6 overflow-y-auto p-8 sm:p-10">

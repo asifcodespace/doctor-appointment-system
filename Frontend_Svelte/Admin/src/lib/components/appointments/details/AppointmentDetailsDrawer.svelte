@@ -81,7 +81,9 @@
 				<div class="text-xs text-text-secondary">{appointment.patient.id}</div>
 			</div>
 			<a
-				href="/patients?search={encodeURIComponent(appointment.patient.id)}"
+				href={appointment.patientId
+					? `/patients?selected=${encodeURIComponent(appointment.patientId)}`
+					: `/patients?search=${encodeURIComponent(appointment.patient.name)}`}
 				class="shrink-0 text-xs font-semibold text-brand-teal no-underline hover:underline"
 			>
 				Open record

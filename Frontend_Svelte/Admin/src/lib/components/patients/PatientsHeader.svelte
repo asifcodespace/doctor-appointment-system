@@ -3,9 +3,11 @@
 
 	let {
 		searchQuery = $bindable(''),
+		onSearch,
 		onAddPatient
 	}: {
 		searchQuery: string;
+		onSearch?: (e: Event) => void;
 		onAddPatient?: () => void;
 	} = $props();
 </script>
@@ -21,6 +23,7 @@
 	<div class="flex items-center gap-3">
 		<SearchInput
 			bind:value={searchQuery}
+			onInput={onSearch}
 			ariaLabel="Search patients"
 			placeholder="Search name or patient ID"
 			inputWidthClass="w-48"

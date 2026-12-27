@@ -1,18 +1,33 @@
 package appointment
 
-import "doctors-app/domain"
+import (
+	"doctors-app/domain"
+	"strings"
+)
 
 type service struct {
 	appointmentRepo AppointmentRepo
+	patientLinker   PatientLinker
 }
 
-func NewService(appointmentRepo AppointmentRepo) Service {
+func NewService(appointmentRepo AppointmentRepo, patientLinker PatientLinker) Service {
 	return &service{
 		appointmentRepo: appointmentRepo,
+		patientLinker:   patientLinker,
 	}
 }
 
 func (svc *service) Create(appointment domain.Appointment) (*domain.Appointment, error) {
+	if appointment.PatientID == nil && svc.patientLinker != nil && strings.TrimSpace(appointment.Phone) != "" {
+		patient, err := svc.patientLinker.FindOrCreateByPhone(appointment.Name, appointment.Phone)
+		if err != nil {
+			return nil, err
+		}
+		if patient != nil {
+			appointment.PatientID = &patient.ID
+		}
+	}
+
 	return svc.appointmentRepo.Create(appointment)
 }
 

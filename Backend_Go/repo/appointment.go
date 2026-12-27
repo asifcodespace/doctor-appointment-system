@@ -23,23 +23,32 @@ func NewAppointmentRepo(db *sqlx.DB) AppointmentRepo {
 }
 
 func (r *appointmentRepo) Create(a domain.Appointment) (*domain.Appointment, error) {
+	status := strings.TrimSpace(a.Status)
+	if status == "" {
+		status = "Pending"
+	}
+
 	query := `
 		INSERT INTO appointments (
+			patient_id,
 			name,
 			phone,
 			reason,
-			message
+			message,
+			status
 		) VALUES (
 			$1,
 			$2,
 			$3,
-			$4
+			$4,
+			$5,
+			$6
 		)
-		RETURNING id
+		RETURNING id, status, created_at
 	`
 
-	row := r.db.QueryRow(query, a.Name, a.Phone, a.Reason, a.Message)
-	err := row.Scan(&a.ID)
+	row := r.db.QueryRow(query, a.PatientID, a.Name, a.Phone, a.Reason, a.Message, status)
+	err := row.Scan(&a.ID, &a.Status, &a.CreatedAt)
 	if err != nil {
 		return nil, err
 	}
@@ -53,6 +62,7 @@ func (r *appointmentRepo) List(search string, status string, page, limit int64) 
 	query := `
 		SELECT
 			id,
+			patient_id,
 			name,
 			phone,
 			reason,
@@ -192,6 +202,7 @@ func (r *appointmentRepo) GetByID(id int) (*domain.Appointment, error) {
 	query := `
 		SELECT
 			id,
+			patient_id,
 			name,
 			phone,
 			reason,
@@ -215,7 +226,7 @@ func (r *appointmentRepo) UpdateStatus(id int, status string) (*domain.Appointme
 		UPDATE appointments
 		SET status = $1, updated_at = CURRENT_TIMESTAMP
 		WHERE id = $2
-		RETURNING id, name, phone, reason, message, status, created_at
+		RETURNING id, patient_id, name, phone, reason, message, status, created_at
 	`
 
 	var item domain.Appointment

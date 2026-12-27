@@ -1,5 +1,8 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
+	import { page } from '$app/state';
 	import {
+		ServerErrorBanner,
 		PatientsHeader,
 		PatientsStats,
 		PatientsTable,
@@ -8,9 +11,34 @@
 		PatientFormModal,
 		BookAppointmentModal
 	} from '#lib';
-	import { PatientsController } from '#lib/state';
+	import { PatientsController, useServerStatus } from '#lib/state';
+	import { startPeriodicSync } from '#lib/utils/sync.svelte';
 
-	const ctrl = new PatientsController();
+	const ctrl = new PatientsController(useServerStatus());
+
+	const requestedSearch = page.url.searchParams.get('search');
+	if (requestedSearch) {
+		ctrl.searchQuery = requestedSearch;
+	}
+
+	const requestedSelectedId = page.url.searchParams.get('selected');
+	let hasOpenedSelected = false;
+
+	onMount(() =>
+		startPeriodicSync({
+			sync: async () => {
+				await ctrl.loadData();
+				if (requestedSelectedId && !hasOpenedSelected) {
+					const match = ctrl.allPatients.find((p) => p.id === requestedSelectedId);
+					if (match) {
+						hasOpenedSelected = true;
+						ctrl.openFullRecord(match);
+					}
+				}
+			},
+			isBusy: () => ctrl.isLoading || ctrl.isSaving
+		})
+	);
 </script>
 
 <svelte:head>
@@ -27,7 +55,15 @@
 	/>
 {:else}
 	<main class="box-border flex min-w-0 flex-1 flex-col gap-6 overflow-y-auto p-8 sm:p-10">
-		<PatientsHeader bind:searchQuery={ctrl.searchQuery} onAddPatient={ctrl.openAddPatient} />
+		<PatientsHeader
+			bind:searchQuery={ctrl.searchQuery}
+			onSearch={ctrl.handleSearchInput}
+			onAddPatient={ctrl.openAddPatient}
+		/>
+
+		{#if ctrl.apiError}
+			<ServerErrorBanner message={ctrl.apiError} />
+		{/if}
 
 		<PatientsStats stats={ctrl.stats} />
 
@@ -36,7 +72,8 @@
 				patients={ctrl.filteredPatients}
 				selectedPatientId={ctrl.selectedPatientId}
 				bind:activeTab={ctrl.activeTab}
-				onSelectPatient={(patient) => (ctrl.selectedPatientId = patient.id)}
+				onTabChange={ctrl.handleTabChange}
+				onSelectPatient={ctrl.selectPatient}
 			/>
 
 			{#if ctrl.selectedPatient}

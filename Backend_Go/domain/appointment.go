@@ -4,6 +4,7 @@ import "time"
 
 type Appointment struct {
 	ID        int       `json:"id" db:"id"`
+	PatientID *int      `json:"patient_id,omitempty" db:"patient_id"`
 	Name      string    `json:"name" db:"name"`
 	Phone     string    `json:"phone" db:"phone"`
 	Reason    string    `json:"reason" db:"reason"`

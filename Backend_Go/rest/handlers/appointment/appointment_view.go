@@ -27,15 +27,20 @@ type patientView struct {
 // Doctor and status are not in the database, so they are left out
 // and the Admin UI fills them with defaults.
 type appointmentView struct {
-	ID       string      `json:"id"`
-	Patient  patientView `json:"patient"`
-	DateTime string      `json:"dateTime,omitempty"`
-	Type     string      `json:"type,omitempty"`
-	Status   string      `json:"status,omitempty"`
+	ID        string      `json:"id"`
+	PatientID string      `json:"patientId,omitempty"`
+	Patient   patientView `json:"patient"`
+	DateTime  string      `json:"dateTime,omitempty"`
+	Type      string      `json:"type,omitempty"`
+	Status    string      `json:"status,omitempty"`
 }
 
 func toAppointmentView(item domain.Appointment) appointmentView {
 	id := strconv.Itoa(item.ID)
+	patientID := ""
+	if item.PatientID != nil && *item.PatientID > 0 {
+		patientID = "PT-" + strconv.Itoa(*item.PatientID)
+	}
 	name := strings.TrimSpace(item.Name)
 	colorIndex := item.ID % len(avatarColors)
 	if colorIndex < 0 {
@@ -43,7 +48,8 @@ func toAppointmentView(item domain.Appointment) appointmentView {
 	}
 
 	return appointmentView{
-		ID: id,
+		ID:        id,
+		PatientID: patientID,
 		Patient: patientView{
 			Name:     name,
 			ID:       "#APT-" + id,

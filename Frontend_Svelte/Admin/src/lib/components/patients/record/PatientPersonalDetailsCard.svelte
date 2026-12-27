@@ -7,9 +7,9 @@
 		{ label: 'Age', value: `${patient.age} years`, truncate: false },
 		{ label: 'Gender', value: patient.gender, truncate: false },
 		{ label: 'Blood group', value: patient.bloodGroup, truncate: false },
-		{ label: 'Phone', value: patient.phone || '[PHONE NUMBER]', truncate: true },
-		{ label: 'Email', value: patient.email || '[EMAIL ADDRESS]', truncate: true },
-		{ label: 'Address', value: patient.address || 'Mymensingh', truncate: true }
+		{ label: 'Phone', value: patient.phone || 'Not provided', truncate: true },
+		{ label: 'Email', value: patient.email || 'Not provided', truncate: true },
+		{ label: 'Address', value: patient.address || 'Not provided', truncate: true }
 	]);
 </script>
 
