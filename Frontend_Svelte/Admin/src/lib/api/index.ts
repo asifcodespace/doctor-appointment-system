@@ -9,6 +9,7 @@ export {
 export { fetchDashboardMetrics } from './dashboard';
 export {
 	createDoctor,
+	deleteDoctor,
 	fetchDoctors,
 	fetchDoctorsOnDuty,
 	fetchDoctorStats,

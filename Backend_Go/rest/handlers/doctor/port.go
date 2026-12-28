@@ -8,4 +8,5 @@ type Service interface {
 	Stats() (domain.DoctorStats, error)
 	Create(d domain.Doctor) (*domain.DoctorSummary, error)
 	Update(d domain.Doctor) (*domain.DoctorSummary, error)
+	Delete(id int) error
 }

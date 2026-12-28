@@ -1,5 +1,6 @@
 import {
 	createDoctor,
+	deleteDoctor,
 	fetchDoctors,
 	fetchDoctorStats,
 	fetchServerStatus,
@@ -26,12 +27,15 @@ export function createDoctorsState(serverStatus: ServerStatusController) {
 	let stats = $state<DoctorDirectoryStats>({ ...EMPTY_DOCTOR_STATS });
 	let isLoading = $state(false);
 	let isSaving = $state(false);
+	let isDeleting = $state(false);
 	let apiError = $state<string | null>(null);
 	let formError = $state<string | null>(null);
+	let deleteError = $state<string | null>(null);
 	let searchQuery = $state('');
 	let selectedSpecialty = $state<DoctorSpecialtyFilter>('All');
 	let formModalOpen = $state(false);
 	let editingDoctor = $state<DoctorProfile | null>(null);
+	let deletingDoctor = $state<DoctorProfile | null>(null);
 	let searchDebounceTimeout: ReturnType<typeof setTimeout> | undefined;
 
 	const filteredDoctors = $derived(doctors);
@@ -91,6 +95,33 @@ export function createDoctorsState(serverStatus: ServerStatusController) {
 		formError = null;
 	}
 
+	function requestDeleteDoctor(doctor: DoctorProfile) {
+		closeFormModal();
+		deleteError = null;
+		deletingDoctor = doctor;
+	}
+
+	function cancelDeleteDoctor() {
+		if (isDeleting) return;
+		deletingDoctor = null;
+		deleteError = null;
+	}
+
+	async function confirmDeleteDoctor() {
+		if (!deletingDoctor || isDeleting) return;
+		isDeleting = true;
+		deleteError = null;
+		try {
+			await deleteDoctor(deletingDoctor.id);
+			deletingDoctor = null;
+			await loadData();
+		} catch (err) {
+			deleteError = err instanceof Error ? err.message : 'Failed to remove doctor.';
+		} finally {
+			isDeleting = false;
+		}
+	}
+
 	async function saveDoctor(payload: Omit<DoctorProfile, 'id' | 'initials'> & { id?: string }) {
 		if (!payload.name.trim() || isSaving) return;
 		isSaving = true;
@@ -144,11 +175,17 @@ export function createDoctorsState(serverStatus: ServerStatusController) {
 		get isSaving() {
 			return isSaving;
 		},
+		get isDeleting() {
+			return isDeleting;
+		},
 		get apiError() {
 			return apiError;
 		},
 		get formError() {
 			return formError;
+		},
+		get deleteError() {
+			return deleteError;
 		},
 		get searchQuery() {
 			return searchQuery;
@@ -168,12 +205,18 @@ export function createDoctorsState(serverStatus: ServerStatusController) {
 		get editingDoctor() {
 			return editingDoctor;
 		},
+		get deletingDoctor() {
+			return deletingDoctor;
+		},
 		loadData,
 		handleSearchInput,
 		handleSpecialtyChange,
 		openAddModal,
 		openEditModal,
 		closeFormModal,
+		requestDeleteDoctor,
+		cancelDeleteDoctor,
+		confirmDeleteDoctor,
 		saveDoctor
 	};
 }

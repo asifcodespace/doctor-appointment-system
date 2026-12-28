@@ -147,6 +147,7 @@
     │   │   │       ├── doctors/      # Modular doctors directory & schedule components
     │   │   │       │   └── directory/
     │   │   │       │       ├── index.ts
+    │   │   │       │       ├── DeleteDoctorModal.svelte
     │   │   │       │       ├── DoctorsHeader.svelte
     │   │   │       │       ├── DoctorsStats.svelte
     │   │   │       │       ├── DoctorCard.svelte
@@ -197,6 +198,7 @@
 | `GET` | `/doctors/on-duty` | `doctor.ListOnDuty` | Returns on-duty doctors with live daily capacity & booked counts |
 | `POST` | `/doctors` | `doctor.Create` | Create a new doctor profile |
 | `PUT` | `/doctors/:id` | `doctor.Update` | Update a doctor profile and return the updated record |
+| `DELETE` | `/doctors/:id` | `doctor.Delete` | Remove a doctor profile (existing appointments keep history with `doctor_id = NULL`) |
 | `GET` | `/patients` | `patient.GetPatients` | List patients (supports `?search=`, `?status=`, `?page=`, `?limit=`) |
 | `GET` | `/patients/stats` | `patient.GetPatientStats` | Returns `{totalPatients, newThisMonth, newSinceDateText, followUpsDue, inactiveCount}` |
 | `GET` | `/patients/:id` | `patient.GetPatient` | Returns full patient record with visit history & prescriptions (accepts `PT-3100` or `3100`) |

@@ -107,6 +107,21 @@ export async function updateDoctor(id: string, payload: DoctorPayload): Promise<
 }
 
 /**
+ * Remove a doctor profile. Existing appointments keep their history (doctor_id becomes NULL).
+ *
+ * DELETE /doctors/:id
+ */
+export async function deleteDoctor(id: string): Promise<{ id: string }> {
+	const res = await fetch(`${BASE_URL}/doctors/${encodeURIComponent(id)}`, {
+		method: 'DELETE',
+		headers: { 'Content-Type': 'application/json' },
+		credentials: 'include'
+	});
+
+	return handleResponse<{ id: string }>(res);
+}
+
+/**
  * Fetch doctor directory summary statistics.
  *
  * GET /doctors/stats

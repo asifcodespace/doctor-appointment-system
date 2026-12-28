@@ -37,3 +37,7 @@ func (svc *service) Update(d domain.Doctor) (*domain.DoctorSummary, error) {
 	}
 	return svc.doctorRepo.Update(d)
 }
+
+func (svc *service) Delete(id int) error {
+	return svc.doctorRepo.Delete(id)
+}

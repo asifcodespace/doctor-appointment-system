@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import {
+		DeleteDoctorModal,
 		DoctorCard,
 		DoctorFormModal,
 		DoctorsHeader,
@@ -17,7 +18,7 @@
 	onMount(() =>
 		startPeriodicSync({
 			sync: state.loadData,
-			isBusy: () => state.isLoading || state.isSaving
+			isBusy: () => state.isLoading || state.isSaving || state.isDeleting
 		})
 	);
 </script>
@@ -85,4 +86,13 @@
 	errorMessage={state.formError}
 	onClose={state.closeFormModal}
 	onSave={state.saveDoctor}
+	onDelete={state.requestDeleteDoctor}
+/>
+
+<DeleteDoctorModal
+	doctor={state.deletingDoctor}
+	isDeleting={state.isDeleting}
+	errorMessage={state.deleteError}
+	onCancel={state.cancelDeleteDoctor}
+	onConfirm={state.confirmDeleteDoctor}
 />

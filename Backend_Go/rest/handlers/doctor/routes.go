@@ -36,4 +36,10 @@ func (h *Handler) RegisterRoutes(mux *http.ServeMux, manager *middleware.Manager
 			http.HandlerFunc(h.Update),
 		),
 	)
+	mux.Handle(
+		"DELETE /doctors/{id}",
+		manager.With(
+			http.HandlerFunc(h.Delete),
+		),
+	)
 }

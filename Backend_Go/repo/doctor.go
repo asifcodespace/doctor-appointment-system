@@ -375,3 +375,20 @@ func (r *doctorRepo) Update(d domain.Doctor) (*domain.DoctorSummary, error) {
 	summary := row.toDomain()
 	return &summary, nil
 }
+
+func (r *doctorRepo) Delete(id int) error {
+	res, err := r.db.Exec(`DELETE FROM doctors WHERE id = $1`, id)
+	if err != nil {
+		return err
+	}
+
+	affected, err := res.RowsAffected()
+	if err != nil {
+		return err
+	}
+	if affected == 0 {
+		return domain.ErrDoctorNotFound
+	}
+
+	return nil
+}

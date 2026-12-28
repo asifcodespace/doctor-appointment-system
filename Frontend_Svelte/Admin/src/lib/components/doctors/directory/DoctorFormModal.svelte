@@ -37,9 +37,18 @@
 		errorMessage?: string | null;
 		onClose: () => void;
 		onSave: (payload: Omit<DoctorProfile, 'id' | 'initials'> & { id?: string }) => void;
+		onDelete?: (doctor: DoctorProfile) => void;
 	}
 
-	let { open, doctor, isSaving = false, errorMessage = null, onClose, onSave }: Props = $props();
+	let {
+		open,
+		doctor,
+		isSaving = false,
+		errorMessage = null,
+		onClose,
+		onSave,
+		onDelete
+	}: Props = $props();
 
 	let name = $state('');
 	let specialtyCategory = $state<Exclude<DoctorSpecialtyFilter, 'All'>>('Cardiology');
@@ -323,22 +332,37 @@
 			</div>
 		{/if}
 
-		<div class="flex justify-end gap-3">
-			<button
-				type="button"
-				onclick={onClose}
-				disabled={isSaving}
-				class="min-h-12 cursor-pointer rounded-3.5 border border-btn-border bg-btn-dark px-6 text-sm font-semibold text-[#E8ECF5] transition hover:border-btn-border-hover hover:bg-btn-hover disabled:cursor-not-allowed disabled:opacity-60"
-			>
-				Cancel
-			</button>
-			<button
-				type="submit"
-				disabled={isSaving}
-				class="min-h-12 cursor-pointer rounded-3.5 border-0 bg-brand-teal px-6 text-sm font-extrabold text-brand-bg transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60"
-			>
-				{isSaving ? 'Saving...' : 'Save doctor'}
-			</button>
+		<div class="flex flex-wrap items-center justify-between gap-3">
+			<div>
+				{#if doctor && onDelete}
+					<button
+						type="button"
+						onclick={() => onDelete(doctor)}
+						disabled={isSaving}
+						class="min-h-12 cursor-pointer rounded-3.5 border border-red-400/40 bg-red-500/10 px-5 text-sm font-semibold text-red-200 transition hover:bg-red-500/20 disabled:cursor-not-allowed disabled:opacity-60"
+					>
+						Remove doctor
+					</button>
+				{/if}
+			</div>
+
+			<div class="flex justify-end gap-3">
+				<button
+					type="button"
+					onclick={onClose}
+					disabled={isSaving}
+					class="min-h-12 cursor-pointer rounded-3.5 border border-btn-border bg-btn-dark px-6 text-sm font-semibold text-[#E8ECF5] transition hover:border-btn-border-hover hover:bg-btn-hover disabled:cursor-not-allowed disabled:opacity-60"
+				>
+					Cancel
+				</button>
+				<button
+					type="submit"
+					disabled={isSaving}
+					class="min-h-12 cursor-pointer rounded-3.5 border-0 bg-brand-teal px-6 text-sm font-extrabold text-brand-bg transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60"
+				>
+					{isSaving ? 'Saving...' : 'Save doctor'}
+				</button>
+			</div>
 		</div>
 	</form>
 </Modal>
