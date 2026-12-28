@@ -1,5 +1,5 @@
 import type { DoctorOnDuty } from '../types/dashboard';
-import type { DoctorDirectoryStats } from '../types/doctor';
+import type { DoctorDirectoryStats, DoctorStatus } from '../types/doctor';
 import { BASE_URL, handleResponse } from './client';
 
 export interface DoctorListItem {
@@ -8,8 +8,36 @@ export interface DoctorListItem {
 	specialty: string;
 	dailyCapacity: number;
 	isOnDuty: boolean;
+	status: DoctorStatus;
 	barColor: string;
+	qualifications?: string;
+	roomNumber?: string;
+	phone?: string;
+	email?: string;
+	photoUrl?: string;
+	workingDays: boolean[];
+	startsAt: string;
+	endsAt: string;
+	timePerVisit: string;
+	sendInvite: boolean;
 	appointmentsToday: number;
+}
+
+export interface DoctorPayload {
+	name: string;
+	specialty: string;
+	status: DoctorStatus;
+	barColor?: string;
+	qualifications?: string;
+	roomNumber?: string;
+	phone?: string;
+	email?: string;
+	photoUrl?: string;
+	workingDays: boolean[];
+	startsAt: string;
+	endsAt: string;
+	timePerVisit: string;
+	sendInvite: boolean;
 }
 
 interface DoctorsListResponse {
@@ -21,12 +49,22 @@ interface DoctorsOnDutyResponse {
 }
 
 /**
- * Fetch all doctors with today's appointment counts.
+ * Fetch doctors with today's appointment counts and optional server-side filters.
  *
- * GET /doctors
+ * GET /doctors?search=&specialty=
  */
-export async function fetchDoctors(): Promise<DoctorListItem[]> {
-	const res = await fetch(`${BASE_URL}/doctors`, {
+export async function fetchDoctors(params?: {
+	search?: string;
+	specialty?: string;
+}): Promise<DoctorListItem[]> {
+	const query = new URLSearchParams();
+	if (params?.search?.trim()) query.set('search', params.search.trim());
+	if (params?.specialty && params.specialty !== 'All') {
+		query.set('specialty', params.specialty);
+	}
+	const qs = query.toString();
+
+	const res = await fetch(`${BASE_URL}/doctors${qs ? `?${qs}` : ''}`, {
 		method: 'GET',
 		headers: { 'Content-Type': 'application/json' },
 		credentials: 'include'
@@ -34,6 +72,38 @@ export async function fetchDoctors(): Promise<DoctorListItem[]> {
 
 	const data = await handleResponse<DoctorsListResponse>(res);
 	return data.doctors ?? [];
+}
+
+/**
+ * Create a new doctor profile.
+ *
+ * POST /doctors
+ */
+export async function createDoctor(payload: DoctorPayload): Promise<DoctorListItem> {
+	const res = await fetch(`${BASE_URL}/doctors`, {
+		method: 'POST',
+		headers: { 'Content-Type': 'application/json' },
+		credentials: 'include',
+		body: JSON.stringify(payload)
+	});
+
+	return handleResponse<DoctorListItem>(res);
+}
+
+/**
+ * Update an existing doctor profile.
+ *
+ * PUT /doctors/:id
+ */
+export async function updateDoctor(id: string, payload: DoctorPayload): Promise<DoctorListItem> {
+	const res = await fetch(`${BASE_URL}/doctors/${encodeURIComponent(id)}`, {
+		method: 'PUT',
+		headers: { 'Content-Type': 'application/json' },
+		credentials: 'include',
+		body: JSON.stringify(payload)
+	});
+
+	return handleResponse<DoctorListItem>(res);
 }
 
 /**

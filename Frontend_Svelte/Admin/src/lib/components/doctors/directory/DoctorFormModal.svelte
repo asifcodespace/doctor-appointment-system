@@ -33,11 +33,13 @@
 	interface Props {
 		open: boolean;
 		doctor: DoctorProfile | null;
+		isSaving?: boolean;
+		errorMessage?: string | null;
 		onClose: () => void;
 		onSave: (payload: Omit<DoctorProfile, 'id' | 'initials'> & { id?: string }) => void;
 	}
 
-	let { open, doctor, onClose, onSave }: Props = $props();
+	let { open, doctor, isSaving = false, errorMessage = null, onClose, onSave }: Props = $props();
 
 	let name = $state('');
 	let specialtyCategory = $state<Exclude<DoctorSpecialtyFilter, 'All'>>('Cardiology');
@@ -312,19 +314,30 @@
 			Send a login invitation to this doctor's email
 		</label>
 
+		{#if errorMessage}
+			<div
+				role="alert"
+				class="rounded-2xl border border-red-400/40 bg-red-500/10 px-4 py-3 text-sm text-red-200"
+			>
+				{errorMessage}
+			</div>
+		{/if}
+
 		<div class="flex justify-end gap-3">
 			<button
 				type="button"
 				onclick={onClose}
-				class="min-h-12 cursor-pointer rounded-3.5 border border-btn-border bg-btn-dark px-6 text-sm font-semibold text-[#E8ECF5] transition hover:border-btn-border-hover hover:bg-btn-hover"
+				disabled={isSaving}
+				class="min-h-12 cursor-pointer rounded-3.5 border border-btn-border bg-btn-dark px-6 text-sm font-semibold text-[#E8ECF5] transition hover:border-btn-border-hover hover:bg-btn-hover disabled:cursor-not-allowed disabled:opacity-60"
 			>
 				Cancel
 			</button>
 			<button
 				type="submit"
-				class="min-h-12 cursor-pointer rounded-3.5 border-0 bg-brand-teal px-6 text-sm font-extrabold text-brand-bg transition hover:brightness-110"
+				disabled={isSaving}
+				class="min-h-12 cursor-pointer rounded-3.5 border-0 bg-brand-teal px-6 text-sm font-extrabold text-brand-bg transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60"
 			>
-				Save doctor
+				{isSaving ? 'Saving...' : 'Save doctor'}
 			</button>
 		</div>
 	</form>

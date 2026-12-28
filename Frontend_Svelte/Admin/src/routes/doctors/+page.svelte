@@ -17,7 +17,7 @@
 	onMount(() =>
 		startPeriodicSync({
 			sync: state.loadData,
-			isBusy: () => state.isLoading
+			isBusy: () => state.isLoading || state.isSaving
 		})
 	);
 </script>
@@ -27,7 +27,11 @@
 </svelte:head>
 
 <main class="box-border flex min-w-0 flex-1 flex-col gap-5.5 px-10 py-8">
-	<DoctorsHeader bind:searchQuery={state.searchQuery} onAddDoctor={state.openAddModal} />
+	<DoctorsHeader
+		bind:searchQuery={state.searchQuery}
+		onSearch={state.handleSearchInput}
+		onAddDoctor={state.openAddModal}
+	/>
 
 	{#if state.apiError}
 		<ServerErrorBanner message={state.apiError} />
@@ -40,7 +44,7 @@
 			{@const active = state.selectedSpecialty === tab}
 			<button
 				type="button"
-				onclick={() => (state.selectedSpecialty = tab)}
+				onclick={() => state.handleSpecialtyChange(tab)}
 				class="cursor-pointer rounded-full border-0 px-4 py-2 text-xs font-semibold transition {active
 					? 'bg-brand-active text-white'
 					: 'bg-transparent text-text-secondary hover:text-white'}"
@@ -77,6 +81,8 @@
 <DoctorFormModal
 	open={state.formModalOpen}
 	doctor={state.editingDoctor}
+	isSaving={state.isSaving}
+	errorMessage={state.formError}
 	onClose={state.closeFormModal}
 	onSave={state.saveDoctor}
 />

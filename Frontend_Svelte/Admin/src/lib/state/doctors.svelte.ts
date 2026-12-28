@@ -1,10 +1,16 @@
-import { fetchDoctors, fetchDoctorStats, fetchServerStatus } from '#lib/api';
+import {
+	createDoctor,
+	fetchDoctors,
+	fetchDoctorStats,
+	fetchServerStatus,
+	updateDoctor
+} from '#lib/api';
 import type {
 	DoctorDirectoryStats,
 	DoctorProfile,
 	DoctorSpecialtyFilter
 } from '#lib/types/doctor';
-import { doctorInitials, mapDoctorItemToProfile } from '#lib/utils/doctor';
+import { mapDoctorItemToProfile } from '#lib/utils/doctor';
 import type { ServerStatusController } from './serverStatus.svelte';
 
 const EMPTY_DOCTOR_STATS: DoctorDirectoryStats = {
@@ -19,30 +25,25 @@ export function createDoctorsState(serverStatus: ServerStatusController) {
 	let doctors = $state<DoctorProfile[]>([]);
 	let stats = $state<DoctorDirectoryStats>({ ...EMPTY_DOCTOR_STATS });
 	let isLoading = $state(false);
+	let isSaving = $state(false);
 	let apiError = $state<string | null>(null);
+	let formError = $state<string | null>(null);
 	let searchQuery = $state('');
 	let selectedSpecialty = $state<DoctorSpecialtyFilter>('All');
 	let formModalOpen = $state(false);
 	let editingDoctor = $state<DoctorProfile | null>(null);
+	let searchDebounceTimeout: ReturnType<typeof setTimeout> | undefined;
 
-	const filteredDoctors = $derived.by(() => {
-		const query = searchQuery.trim().toLowerCase();
-		return doctors.filter((doc) => {
-			const matchesSpecialty =
-				selectedSpecialty === 'All' || doc.specialtyCategory === selectedSpecialty;
-			const matchesQuery =
-				!query ||
-				doc.name.toLowerCase().includes(query) ||
-				doc.specialty.toLowerCase().includes(query);
-			return matchesSpecialty && matchesQuery;
-		});
-	});
+	const filteredDoctors = $derived(doctors);
 
 	async function loadData() {
 		isLoading = true;
 		try {
 			const [doctorItems, doctorStats, srv] = await Promise.all([
-				fetchDoctors(),
+				fetchDoctors({
+					search: searchQuery,
+					specialty: selectedSpecialty === 'All' ? undefined : selectedSpecialty
+				}),
 				fetchDoctorStats(),
 				fetchServerStatus()
 			]);
@@ -58,38 +59,73 @@ export function createDoctorsState(serverStatus: ServerStatusController) {
 		}
 	}
 
+	function handleSearchInput(e: Event) {
+		const target = e.target as HTMLInputElement;
+		searchQuery = target.value;
+		clearTimeout(searchDebounceTimeout);
+		searchDebounceTimeout = setTimeout(() => {
+			void loadData();
+		}, 300);
+	}
+
+	function handleSpecialtyChange(tab: DoctorSpecialtyFilter) {
+		selectedSpecialty = tab;
+		void loadData();
+	}
+
 	function openAddModal() {
 		editingDoctor = null;
+		formError = null;
 		formModalOpen = true;
 	}
 
 	function openEditModal(doctor: DoctorProfile) {
 		editingDoctor = doctor;
+		formError = null;
 		formModalOpen = true;
 	}
 
 	function closeFormModal() {
 		formModalOpen = false;
 		editingDoctor = null;
+		formError = null;
 	}
 
-	function saveDoctor(payload: Omit<DoctorProfile, 'id' | 'initials'> & { id?: string }) {
-		if (payload.id) {
-			doctors = doctors.map((d) =>
-				d.id === payload.id
-					? { ...d, ...payload, initials: doctorInitials(payload.name) }
-					: d
-			);
-		} else {
-			const newDoc: DoctorProfile = {
-				...payload,
-				id: `doc-${Date.now()}`,
-				initials: doctorInitials(payload.name)
+	async function saveDoctor(payload: Omit<DoctorProfile, 'id' | 'initials'> & { id?: string }) {
+		if (!payload.name.trim() || isSaving) return;
+		isSaving = true;
+		formError = null;
+		try {
+			const body = {
+				name: payload.name.trim(),
+				specialty: payload.specialty,
+				status: payload.status,
+				barColor: payload.avatarColor,
+				qualifications: payload.qualifications,
+				roomNumber: payload.roomNumber,
+				phone: payload.phone,
+				email: payload.email,
+				photoUrl: payload.photoUrl,
+				workingDays: payload.workingDays,
+				startsAt: payload.startsAt ?? '09:00',
+				endsAt: payload.endsAt ?? '17:00',
+				timePerVisit: payload.timePerVisit ?? '45 minutes',
+				sendInvite: payload.sendInvite ?? false
 			};
-			doctors = [newDoc, ...doctors];
-			stats = { ...stats, totalDoctors: stats.totalDoctors + 1 };
+
+			if (payload.id) {
+				await updateDoctor(payload.id, body);
+			} else {
+				await createDoctor(body);
+			}
+
+			closeFormModal();
+			await loadData();
+		} catch (err) {
+			formError = err instanceof Error ? err.message : 'Failed to save doctor.';
+		} finally {
+			isSaving = false;
 		}
-		closeFormModal();
 	}
 
 	return {
@@ -105,8 +141,14 @@ export function createDoctorsState(serverStatus: ServerStatusController) {
 		get isLoading() {
 			return isLoading;
 		},
+		get isSaving() {
+			return isSaving;
+		},
 		get apiError() {
 			return apiError;
+		},
+		get formError() {
+			return formError;
 		},
 		get searchQuery() {
 			return searchQuery;
@@ -127,6 +169,8 @@ export function createDoctorsState(serverStatus: ServerStatusController) {
 			return editingDoctor;
 		},
 		loadData,
+		handleSearchInput,
+		handleSpecialtyChange,
 		openAddModal,
 		openEditModal,
 		closeFormModal,

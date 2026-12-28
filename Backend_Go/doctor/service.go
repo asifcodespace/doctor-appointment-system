@@ -12,8 +12,8 @@ func NewService(doctorRepo DoctorRepo) Service {
 	}
 }
 
-func (svc *service) List() ([]domain.DoctorSummary, error) {
-	return svc.doctorRepo.List()
+func (svc *service) List(search, specialty string) ([]domain.DoctorSummary, error) {
+	return svc.doctorRepo.List(search, specialty)
 }
 
 func (svc *service) ListOnDuty() ([]domain.DoctorOnDuty, error) {
@@ -22,4 +22,18 @@ func (svc *service) ListOnDuty() ([]domain.DoctorOnDuty, error) {
 
 func (svc *service) Stats() (domain.DoctorStats, error) {
 	return svc.doctorRepo.Stats()
+}
+
+func (svc *service) Create(d domain.Doctor) (*domain.DoctorSummary, error) {
+	if err := d.Normalize(); err != nil {
+		return nil, err
+	}
+	return svc.doctorRepo.Create(d)
+}
+
+func (svc *service) Update(d domain.Doctor) (*domain.DoctorSummary, error) {
+	if err := d.Normalize(); err != nil {
+		return nil, err
+	}
+	return svc.doctorRepo.Update(d)
 }

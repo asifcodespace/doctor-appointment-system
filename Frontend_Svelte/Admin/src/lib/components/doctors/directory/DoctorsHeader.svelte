@@ -1,10 +1,11 @@
 <script lang="ts">
 	interface Props {
 		searchQuery: string;
+		onSearch?: (e: Event) => void;
 		onAddDoctor: () => void;
 	}
 
-	let { searchQuery = $bindable(), onAddDoctor }: Props = $props();
+	let { searchQuery = $bindable(), onSearch, onAddDoctor }: Props = $props();
 </script>
 
 <header class="flex flex-wrap items-center justify-between gap-4">
@@ -35,6 +36,7 @@
 			<input
 				aria-label="Search doctors"
 				bind:value={searchQuery}
+				oninput={onSearch}
 				placeholder="Search doctor or specialty"
 				class="w-48 border-0 bg-transparent text-sm text-[#E8ECF5] outline-none placeholder:text-text-secondary/70"
 			/>

@@ -45,7 +45,7 @@
 │   │   └── handlers/
 │   │       ├── appointment/          # CRUD endpoints for appointments, stats & weekly
 │   │       ├── dashboard/            # GET /dashboard/metrics endpoint
-│   │       ├── doctor/               # GET /doctors, GET /doctors/stats & GET /doctors/on-duty endpoints
+│   │       ├── doctor/               # CRUD, stats & on-duty endpoints for doctors
 │   │       ├── patient/              # CRUD & status endpoints for patients, stats & full records
 │   │       └── server_status/        # GET /server/status endpoint
 │   ├── migrations/                   # SQL migration files (appointments, doctors, patients & links)
@@ -192,9 +192,11 @@
 | `GET` | `/appointments/stats` | `appointment.GetAppointmentStats` | Returns `{totalToday, confirmed, pending, checkedIn, cancelled, completed}` |
 | `GET` | `/appointments/weekly` | `appointment.GetWeeklyAppointments` | Returns Mon–Sun counts for current ISO week `{startDate, endDate, days}` |
 | `GET` | `/dashboard/metrics` | `dashboard.GetMetrics` | Returns KPI values, week-over-week comparisons, and 7-day trend series |
-| `GET` | `/doctors` | `doctor.List` | Returns doctors directory with live today's appointment counts |
+| `GET` | `/doctors` | `doctor.List` | Returns doctors directory with live today's appointment counts (supports `?search=`, `?specialty=`) |
 | `GET` | `/doctors/stats` | `doctor.Stats` | Returns `{totalDoctors, specialtiesCount, onDutyToday, appointmentsToday, onLeave}` |
 | `GET` | `/doctors/on-duty` | `doctor.ListOnDuty` | Returns on-duty doctors with live daily capacity & booked counts |
+| `POST` | `/doctors` | `doctor.Create` | Create a new doctor profile |
+| `PUT` | `/doctors/:id` | `doctor.Update` | Update a doctor profile and return the updated record |
 | `GET` | `/patients` | `patient.GetPatients` | List patients (supports `?search=`, `?status=`, `?page=`, `?limit=`) |
 | `GET` | `/patients/stats` | `patient.GetPatientStats` | Returns `{totalPatients, newThisMonth, newSinceDateText, followUpsDue, inactiveCount}` |
 | `GET` | `/patients/:id` | `patient.GetPatient` | Returns full patient record with visit history & prescriptions (accepts `PT-3100` or `3100`) |
@@ -207,6 +209,27 @@
 ---
 
 ## 4. Database Schema (PostgreSQL)
+
+Table: `doctors` (defined in `Backend_Go/migrations/000004-create-doctors.up.sql`, extended in `000009-add-doctor-directory-fields.up.sql`)
+- `id`: `BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY`
+- `name`: `VARCHAR(255) NOT NULL`
+- `specialty`: `VARCHAR(255) NOT NULL DEFAULT 'General Practitioner'`
+- `daily_capacity`: `INT NOT NULL DEFAULT 10`
+- `is_on_duty`: `BOOLEAN NOT NULL DEFAULT TRUE`
+- `status`: `VARCHAR(50) NOT NULL DEFAULT 'On duty'`
+- `bar_color`: `VARCHAR(32) NOT NULL DEFAULT '#2DD4BF'`
+- `qualifications`: `VARCHAR(255) NOT NULL DEFAULT ''`
+- `room_number`: `VARCHAR(50) NOT NULL DEFAULT ''`
+- `phone`: `VARCHAR(50) NOT NULL DEFAULT ''`
+- `email`: `VARCHAR(255) NOT NULL DEFAULT ''`
+- `photo_url`: `TEXT NOT NULL DEFAULT ''`
+- `working_days`: `BOOLEAN[] NOT NULL DEFAULT ARRAY[TRUE, TRUE, TRUE, TRUE, TRUE, FALSE, FALSE]`
+- `starts_at`: `VARCHAR(10) NOT NULL DEFAULT '09:00'`
+- `ends_at`: `VARCHAR(10) NOT NULL DEFAULT '17:00'`
+- `time_per_visit`: `VARCHAR(50) NOT NULL DEFAULT '45 minutes'`
+- `send_invite`: `BOOLEAN NOT NULL DEFAULT FALSE`
+- `created_at`: `TIMESTAMP DEFAULT CURRENT_TIMESTAMP`
+- `updated_at`: `TIMESTAMP DEFAULT CURRENT_TIMESTAMP`
 
 Table: `appointments` (defined in `Backend_Go/migrations/000002-create-appointments.up.sql`, extended in `000003`, `000005`, `000007`)
 - `id`: `BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY`

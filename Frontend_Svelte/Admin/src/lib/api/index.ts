@@ -8,10 +8,13 @@ export {
 } from './appointments';
 export { fetchDashboardMetrics } from './dashboard';
 export {
+	createDoctor,
 	fetchDoctors,
 	fetchDoctorsOnDuty,
 	fetchDoctorStats,
-	type DoctorListItem
+	updateDoctor,
+	type DoctorListItem,
+	type DoctorPayload
 } from './doctors';
 export {
 	createPatient,

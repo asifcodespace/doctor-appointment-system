@@ -24,4 +24,16 @@ func (h *Handler) RegisterRoutes(mux *http.ServeMux, manager *middleware.Manager
 			http.HandlerFunc(h.ListOnDuty),
 		),
 	)
+	mux.Handle(
+		"POST /doctors",
+		manager.With(
+			http.HandlerFunc(h.Create),
+		),
+	)
+	mux.Handle(
+		"PUT /doctors/{id}",
+		manager.With(
+			http.HandlerFunc(h.Update),
+		),
+	)
 }

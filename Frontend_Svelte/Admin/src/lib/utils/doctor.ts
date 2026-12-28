@@ -22,6 +22,10 @@ export function doctorInitials(name: string): string {
 
 export function mapDoctorItemToProfile(item: DoctorListItem): DoctorProfile {
 	const hasCapacityLeft = item.appointmentsToday < item.dailyCapacity;
+	const workingDays =
+		item.workingDays?.length === 7 ? [...item.workingDays] : [...DEFAULT_WORKING_DAYS];
+	const status = item.status || (item.isOnDuty ? 'On duty' : 'Off today');
+
 	return {
 		id: item.id,
 		initials: doctorInitials(item.name),
@@ -29,13 +33,23 @@ export function mapDoctorItemToProfile(item: DoctorListItem): DoctorProfile {
 		specialty: item.specialty,
 		specialtyCategory: normalizeSpecialtyCategory(item.specialty),
 		avatarColor: item.barColor || '#2DD4BF',
-		status: item.isOnDuty ? 'On duty' : 'Off today',
-		workingDays: [...DEFAULT_WORKING_DAYS],
+		status,
+		workingDays,
 		appointmentsToday: item.appointmentsToday,
-		nextFreeSlot: !item.isOnDuty
-			? 'Off today'
-			: hasCapacityLeft
-				? `Today · ${item.dailyCapacity - item.appointmentsToday} left`
-				: 'Full today'
+		nextFreeSlot:
+			status !== 'On duty'
+				? status
+				: hasCapacityLeft
+					? `Today · ${item.dailyCapacity - item.appointmentsToday} left`
+					: 'Full today',
+		qualifications: item.qualifications || undefined,
+		roomNumber: item.roomNumber || undefined,
+		phone: item.phone || undefined,
+		email: item.email || undefined,
+		photoUrl: item.photoUrl || undefined,
+		startsAt: item.startsAt || '09:00',
+		endsAt: item.endsAt || '17:00',
+		timePerVisit: item.timePerVisit || '45 minutes',
+		sendInvite: item.sendInvite
 	};
 }
